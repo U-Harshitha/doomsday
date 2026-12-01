@@ -1,0 +1,5 @@
+**/work/tmp/
+**/work/frames/
+**/work/*.wav
+*.part
+__pycache__/
