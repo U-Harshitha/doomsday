@@ -1,5 +1,10 @@
-**/work/tmp/
+# intermediate renders (re-creatable) -- but keep the small data files the build needs
+**/work/tmp/*
+!**/work/tmp/*.words.json
+!**/work/tmp/*_shots.txt
+!**/work/tmp/cuts.json
 **/work/frames/
 **/work/*.wav
+**/EP*_preview_small.mp4
 *.part
 __pycache__/

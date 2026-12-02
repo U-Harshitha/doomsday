@@ -58,3 +58,12 @@ Voice always loudest, export ~ −14 LUFS integrated, true peak ≤ −1 dBTP. M
 
 ## Look of face footage
 Slightly cool grade, natural skin, same preset on every face shot.
+
+## Approved series format (from Episode 01, 2026-12-01) — overrides the 16:9 notes above
+- **Deliver as a vertical Reel**: 1080x1920, 30 fps. The creator's footage is vertical; the 16:9 layouts above are the YouTube reference only.
+- **No plain text cards.** Every graphic card is an animated comic-book panel (halftone dots in the hero accent, speed lines, panel border, gold narration boxes, starbursts, speech bubbles, Bebas lettering with black stroke + accent shadow, pop/burst/slam with a short impact shake). Implementation: `Episode 01/work/comic.py`.
+- **Source tag only when the clip is full screen** (CLIP layout, cold open). Clips sitting above the creator's head (REEL layout) have no tag.
+- Horizontal movie clips are always shown whole at full width — never cropped.
+- Countdown box top-right at y≈150 (inside the Reels safe area); bug/tags top-left at the same height; bug has a dark backing so it reads on light walls.
+- Captions: Inter ExtraBold 56 px; y = 1420 face, 985 reel, 1430 full clip, 1480 card.
+- The full approved recipe is the `road-to-doomsday-episode` skill (`.claude/skills/`).
