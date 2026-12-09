@@ -8,3 +8,15 @@
 **/EP*_preview_small.mp4
 *.part
 __pycache__/
+
+# Footage stays on this computer: raw takes, screen recordings, scene packs, yt-dlp clips, trailers.
+# Only the final episode videos (Episode NN/EP*_9x16.mp4) go to GitHub.
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.mkv
+*.webm
+*.m4a
+*.mp3
+!Episode */EP*_9x16.mp4

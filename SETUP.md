@@ -11,7 +11,7 @@
    cd doomsday
    git lfs pull
    ```
-3. **Check it works** — re-render Episode 01 from scratch (≈25 min, needs ~1.5 GB free disk for intermediates):
+3. **Check it works** — copy the footage in first (raw takes, clips and the trailer are not on GitHub), then re-render Episode 01 from scratch (≈25 min, needs ~1.5 GB free disk for intermediates):
    ```
    cd "Episode 01/work"
    python -X utf8 build.py all
@@ -23,4 +23,4 @@
 Notes
 - Windows paths: run Python with `-X utf8` if you see encoding errors.
 - The repo is private and contains movie clips used for commentary. Keep it private.
-- Git LFS free quota is about 1 GB storage / 1 GB download per month; each final episode adds ~85 MB. Compress large raw 4K takes before committing.
+- Only final episode videos go to GitHub; footage is git-ignored. Git LFS on GitHub Free includes 10 GiB storage and 10 GiB download per month; each episode's two finals add ~230–370 MB.
