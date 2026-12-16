@@ -9,7 +9,11 @@ for p in sys.argv[2:]:
     name = os.path.splitext(os.path.basename(p))[0].replace(" ", "_")
     wav = os.path.join(out, name + ".wav")
     subprocess.run([FF, "-v", "error", "-y", "-i", p, "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", wav], check=True)
-    segs, info = m.transcribe(wav, word_timestamps=True, vad_filter=True, condition_on_previous_text=False, beam_size=5,
+    # decode with ffmpeg (avoids PyAV version mismatches inside faster-whisper)
+    pcm = subprocess.run([FF, "-v", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    import numpy as np
+    audio = np.frombuffer(pcm, dtype=np.float32).copy()
+    segs, info = m.transcribe(audio, word_timestamps=True, vad_filter=True, condition_on_previous_text=False, beam_size=5,
                               initial_prompt="Um, uh, so, like. Okay, so here's the thing.")
     W = []
     for s in segs:
