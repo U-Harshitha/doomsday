@@ -1,250 +1,280 @@
-"""The Doomsday Handbook: 15 square (1080x1080) Instagram carousel slides in the series' comic-panel style.
-python handbook.py            -> ../handbook/slide_01.jpg ... slide_15.jpg + ../handbook/contact.jpg
-Stills come from the trailer and local footage (never cropped: horizontal stills are shown whole);
-covers from Doom/comics (Marvel Database scans)."""
-import os, io, re, subprocess, shutil
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
-import comic
-from comic import (caption_box, lettering, burst, bubble, stamp, framed, labelled, art, _shadowed,
-                   INK, INK2, INK3, STEEL, BONE, GOLD, ACC, ACC_HI, BLACK, RED_STAMP, F_BEBAS, F_XB, F_SB, F_MONO)
+"""The Doomsday Handbook: 15 square (1080x1080) Instagram carousel slides, clean light editorial theme.
+python handbook.py [n,n,...]  -> ../handbook/slide_01.jpg ... slide_15.jpg + ../handbook/contact.jpg
+Movie stills are shown whole (scaled, never cropped). Comic covers come from Doom/comics (Marvel Database scans)."""
+import os, io, subprocess, shutil, sys
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 
-S = 1080
+S, M = 1080, 72                      # canvas, side margin
 FF = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
 ROOT = os.path.abspath("../..")
 TRAILER = f"{ROOT}/avengers-doomsday-final-trailer-in-theaters-december-18-804-ytshorts.savetube.me.mp4"
+COMICS = f"{ROOT}/Doom/comics"
 OUT = f"{ROOT}/Episode 17/handbook"
-RED, CONF, RUM = (215, 38, 49), (61, 190, 122), (242, 197, 49)
-F_MONOM = "fonts/RTD-MonoM.ttf"
-TR = "AVENGERS: DOOMSDAY — FINAL TRAILER"
 N = 15
 
-def F(p, s): return ImageFont.truetype(p, s)
+# light theme (series colours where they apply)
+BG = (250, 250, 247)                 # paper white
+CARD = (255, 255, 255)
+INK = (11, 14, 20)                   # Snap Black
+GREY = (92, 98, 114)
+LINE = (226, 228, 232)
+ACC = (47, 122, 87)                  # Ep 17 accent (Doom green)
+HL = (92, 194, 143)                  # accent bright, used as a soft highlighter
+RED = (215, 38, 49)                  # countdown only
+CONF, REP, RUM = (61, 190, 122), (167, 176, 192), (242, 197, 49)
+XB, SB, MONO = "fonts/RTD-InterXB.ttf", "fonts/RTD-InterSB.ttf", "fonts/RTD-MonoM.ttf"
+TR = "Avengers: Doomsday final trailer"
 
-def still(path, t, w=1032, max_h=440, gamma=1.0):
-    """one frame, scaled whole (never cropped) to fit w x max_h"""
+def F(p, s): return ImageFont.truetype(p, s)
+_D = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+def tl(t, f): return _D.textlength(t, font=f)
+
+# ---------- pictures ----------
+def still(path, t, w=S - 2 * M, max_h=392, gamma=1.0):
     r = subprocess.run([FF, "-v", "error", "-ss", f"{t:.3f}", "-i", path, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
                        capture_output=True, check=True)
     im = Image.open(io.BytesIO(r.stdout)).convert("RGB")
     k = min(w / im.width, max_h / im.height)
     im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
-    if gamma != 1.0: im = ImageEnhance.Brightness(im).enhance(gamma)
-    return im
+    return ImageEnhance.Brightness(im).enhance(gamma) if gamma != 1.0 else im
 
-# ---------- page furniture ----------
-def background():
-    im = Image.new("RGBA", (S, S), INK + (255,)); d = ImageDraw.Draw(im)
-    for x in range(0, S + 1, 72): d.line([(x, 0), (x, S)], fill=INK3 + (255,), width=1)
-    for y in range(0, S + 1, 72): d.line([(0, y), (S, y)], fill=INK3 + (255,), width=1)
-    # accent halftone in the top-right and bottom-left corners (classic comic shading)
-    import math
-    step = 20
-    for j, y in enumerate(range(0, S + step, step)):
-        for x in range(-step, S + step, step):
-            xx = x + (step // 2 if j % 2 else 0)
-            k = max(0.0, 1 - min(math.hypot(xx - S, y), math.hypot(xx, y - S)) / 620)
-            r = 1.0 + 6.5 * k ** 1.7
-            if r > 1.3: d.ellipse([xx - r, y - r, xx + r, y + r], fill=ACC + (150,))
-    return im
+def cover(name, box, w, h):
+    """a comic cover cut to w x h (cover art may be cropped; movie stills never are)"""
+    im = Image.open(f"{COMICS}/{name}").convert("RGB").crop(box)
+    k = max(w / im.width, h / im.height)
+    im = im.resize((int(im.width * k) + 1, int(im.height * k) + 1), Image.LANCZOS)
+    l, t = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((l, t, l + w, t + h))
 
-def border(im):
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, S - 1, S - 1], outline=BLACK, width=16)
-    d.rectangle([16, 16, S - 17, S - 17], outline=BONE, width=4)
+def rounded(im, r=22):
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, im.width - 1, im.height - 1], r, fill=255)
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0)); out.paste(im, (0, 0), m)
+    return out
 
-def box(text, bg, fg, size=26, outline=None):
-    f = F(F_MONOM, size); tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(text, font=f)
-    im = Image.new("RGBA", (int(tw) + 32, size + 22), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    if bg: d.rectangle([0, 0, im.width - 1, im.height - 1], fill=bg)
-    if outline: d.rectangle([1, 1, im.width - 2, im.height - 2], outline=outline, width=3)
-    d.text((16, im.height // 2), text, font=f, fill=fg, anchor="lm")
-    return im
+def place(page, im, xy, r=22, shadow=True):
+    ri = rounded(im, r)
+    if shadow:
+        P = 70
+        sh = Image.new("RGBA", (ri.width + 2 * P, ri.height + 2 * P), (0, 0, 0, 0))
+        sm = Image.new("L", sh.size, 0); ImageDraw.Draw(sm).rounded_rectangle([P, P + 8, P + ri.width, P + 8 + ri.height], r, fill=40)
+        sh.putalpha(sm.filter(ImageFilter.GaussianBlur(14)))
+        page.alpha_composite(sh, (xy[0] - P, xy[1] - P))
+    page.alpha_composite(ri, xy)
+    return xy[1] + im.height
 
-def chrome(im, page, tag=None):
-    """countdown top-right, fact tag or series bug top-left, page number + swipe at the bottom"""
-    cd = box("1 DAY TO DOOMSDAY", RED, BONE, 26)
-    im.alpha_composite(cd, (S - 44 - cd.width, 44))
-    if tag:
-        bg, fg, ol = {"CONFIRMED": (CONF, INK, None), "REPORTED": (STEEL, INK, None), "RUMOUR": (RUM, INK, None),
-                      "MY THEORY": (None, BONE, BONE)}[tag]
-        im.alpha_composite(box(tag, bg, fg, 26, ol), (44, 44))
-    else:
-        f = F(F_BEBAS, 40); d = ImageDraw.Draw(im)
-        w1 = d.textlength("ROAD TO ", font=f); w2 = d.textlength("DOOMSDAY", font=f)
-        d.rectangle([44, 44, 44 + w1 + w2 + 28, 92], fill=(11, 14, 20, 230))
-        d.text((58, 69), "ROAD TO ", font=f, fill=BONE, anchor="lm"); d.text((58 + w1, 69), "DOOMSDAY", font=f, fill=ACC_HI, anchor="lm")
-    d = ImageDraw.Draw(im); f = F(F_MONOM, 24)
-    pn = box(f"{page:02d} / {N}", (11, 14, 20, 235), STEEL, 22); im.alpha_composite(pn, (40, S - 52 - pn.height // 2))
-    if page < N: d.text((S - 48, S - 52), "SWIPE  →", font=f, fill=GOLD, anchor="rm")
+# ---------- type ----------
+def pill(d, xy, text, bg, fg, size=22, outline=None, anchor="l"):
+    f = F(MONO, size); w = tl(text, f) + 30; h = size + 20
+    x = xy[0] - w if anchor == "r" else (xy[0] - w / 2 if anchor == "m" else xy[0])
+    d.rounded_rectangle([x, xy[1], x + w, xy[1] + h], h // 2, fill=bg, outline=outline, width=2 if outline else 0)
+    d.text((x + w / 2, xy[1] + h / 2 + 1), text, font=f, fill=fg, anchor="mm")
+    return x + w
 
-def src_tag(label):
-    f = F(F_MONOM, 22); tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(label, font=f)
-    im = Image.new("RGBA", (int(tw) + 36, 40), (11, 14, 20, 215)); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, 6, 39], fill=ACC_HI); d.text((20, 20), label, font=f, fill=BONE, anchor="lm")
-    return im
-
-def put(im, el, c):
-    im.alpha_composite(el, (int(c[0] - el.width / 2), int(c[1] - el.height / 2)))
-
-def head(im, section, title, y=150, size=118, col=BONE, shadow=ACC):
-    if section: put(im, caption_box(section, 30), (S // 2, y))
-    t = lettering(title, size, col, shadow)
-    if t.width > S - 90:
-        t = t.resize((S - 90, int(t.height * (S - 90) / t.width)), Image.LANCZOS)
-    put(im, t, (S // 2, y + 98))
-
-def picture(im, img, top, tag):
-    """a whole movie still as a framed comic panel, source tag under it; returns the y below the tag"""
-    fr = framed(img.convert("RGB"), border=8)
-    x = (S - fr.width) // 2 + 8
-    im.alpha_composite(fr, (x - 8, top))
-    y = top + img.height + 16
-    if tag:
-        t = src_tag(tag); im.alpha_composite(t, (x + 4, y + 6)); y += 46
-    return y
-
-def body(im, text, top, width=990, size=34, x=None, line=1.34, center=True):
-    """Inter ExtraBold body copy; *word* is the gold keyword"""
-    d = ImageDraw.Draw(im); f = F(F_XB, size)
-    words = text.split(); lines, cur = [], []
-    plain = lambda ws: " ".join(w.replace("*", "") for w in ws)
+def wrap(text, f, width):
+    words, lines, cur = text.split(), [], []
     for w in words:
-        if cur and d.textlength(plain(cur + [w]), font=f) > width: lines.append(cur); cur = [w]
+        if cur and tl(" ".join(cur + [w]).replace("*", ""), f) > width: lines.append(cur); cur = [w]
         else: cur.append(w)
     if cur: lines.append(cur)
-    y = top
-    for ln in lines:
-        tw = d.textlength(plain(ln), font=f)
-        xx = (S - tw) / 2 if center else x
-        for i, w in enumerate(ln):
-            gold = w.startswith("*") or w.endswith("*") or w.rstrip(".,:?!").endswith("*")
-            ww = w.replace("*", "") + (" " if i < len(ln) - 1 else "")
-            d.text((xx + 3, y + 3), ww, font=f, fill=BLACK)
-            d.text((xx, y), ww, font=f, fill=GOLD if gold else BONE)
-            xx += d.textlength(ww, font=f)
-        y += int(size * line)
+    while len(lines) > 1 and len(lines[-1]) < 3 and len(lines[-2]) > 3:   # no one- or two-word last line
+        lines[-1].insert(0, lines[-2].pop())
+    return lines
+
+def rich(d, text, xy, size=38, width=S - 2 * M, font=SB, col=INK, lh=1.42, center=False):
+    """body copy; *word* gets a soft green highlighter behind it and turns extra bold"""
+    f, fb = F(font, size), F(XB, size)
+    x0, y = xy
+    for ln in wrap(text, f, width):
+        parts = [(w.replace("*", ""), "*" in w) for w in ln]
+        lw = sum(tl(p + " ", fb if b else f) for p, b in parts) - tl(" ", f)
+        x = (S - lw) / 2 if center else x0
+        for i, (w, b) in enumerate(parts):
+            ff_ = fb if b else f
+            core = w.rstrip(".,:;?!")
+            if b:
+                cw = tl(core, ff_)
+                d.rectangle([x - 3, y + size * 0.66, x + cw + 3, y + size * 1.14], fill=HL + (78,))
+            d.text((x, y), w, font=ff_, fill=col)
+            x += tl(w + (" " if i < len(parts) - 1 else ""), ff_)
+        y += int(size * lh)
     return y
+
+def title(d, text, y, size=76, width=S - 2 * M):
+    f = F(XB, size)
+    for ln in wrap(text, f, width):
+        d.text((M, y), " ".join(ln), font=f, fill=INK); y += int(size * 1.12)
+    return y
+
+def frame(n, part=None, tag=None):
+    """page furniture: handbook name + countdown on top, section label + fact tag, footer"""
+    page = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(page, "RGBA")
+    if part:
+        d.text((M, 140), part, font=F(MONO, 22), fill=ACC, anchor="lm")
+    if tag:
+        bg, fg, ol = {"CONFIRMED": (CONF, INK, None), "REPORTED": (REP, INK, None), "RUMOUR": (RUM, INK, None),
+                      "MY THEORY": (BG, INK, INK)}[tag]
+        pill(d, (S - M, 126), tag, bg, fg, 18, ol, anchor="r")
+    return page, d
+
+def finish(content, n):
+    """paper page + header/footer, with the content block centred between the two rules"""
+    page = Image.new("RGBA", (S, S), BG + (255,)); d = ImageDraw.Draw(page, "RGBA")
+    d.text((M, 64), "THE DOOMSDAY HANDBOOK", font=F(MONO, 20), fill=GREY, anchor="lm")
+    pill(d, (S - M, 50), "1 DAY TO DOOMSDAY", RED, (255, 255, 255), 18, anchor="r")
+    d.line([(M, 98), (S - M, 98)], fill=LINE, width=2)
+    d.line([(M, S - 86), (S - M, S - 86)], fill=LINE, width=2)
+    f = F(MONO, 20)
+    d.text((M, S - 52), "ROAD TO DOOMSDAY", font=f, fill=INK, anchor="lm")
+    d.text((M + tl("ROAD TO DOOMSDAY  ", f), S - 52), f"{n:02d} / {N}", font=f, fill=GREY, anchor="lm")
+    if n < N: d.text((S - M, S - 52), "Swipe  →", font=F(SB, 24), fill=ACC, anchor="rm")
+    bb = content.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox()
+    top, bot = 100, S - 86
+    dy = int(top + (bot - top - (bb[3] - bb[1])) / 2 - bb[1]) if bb else 0
+    page.alpha_composite(content, (0, dy))
+    return page
+
+def credit(d, y, text=TR, x=M):
+    d.text((x, y + 10), "Still: " + text, font=F(MONO, 17), fill=GREY, anchor="lt")
+    return y + 40
+
+def std(n, part, head, src, t, text, tag=None, label=TR, gamma=1.0, max_h=392):
+    """the standard page: section, headline, one whole still, credit, two or three lines of copy"""
+    page, d = frame(n, part, tag)
+    y = title(d, head, 172)
+    im = still(src, t, max_h=max_h, gamma=gamma)
+    y = place(page, im, ((S - im.width) // 2, y + 22))
+    y = credit(d, y, label, (S - im.width) // 2)
+    rich(d, text, (M, y + 14))
+    return page
 
 # ---------- the slides ----------
 def slide(n):
-    im = background()
-    tag = None
-    if n == 1:   # cover
-        put(im, caption_box("ROAD TO DOOMSDAY  ·  THE FINALE", 30), (S // 2, 150))
-        put(im, lettering("THE DOOMSDAY", 120, BONE, ACC), (S // 2, 240))
-        put(im, lettering("HANDBOOK", 170, ACC_HI, BLACK), (S // 2, 370))
-        y = picture(im, still(TRAILER, 138.9, max_h=400), 470, TR)
-        put(im, burst("SAVE THIS!", 60, 320, 140, GOLD, INK, seed=8), (900, 500))
-        body(im, "The multiverse, the heroes and *Doom*, before Avengers: Doomsday hits theaters.", y + 10, width=900, size=34)
-    elif n == 2:
-        head(im, "PART 1  ·  THE MULTIVERSE", "THE MULTIVERSE")
-        y = picture(im, still(TRAILER, 93.0, gamma=1.35), 318, TR)
-        body(im, "Parallel *universes* existing side by side in one timeline. Every choice a person makes can *branch* into a new one.", y + 12)
-    elif n == 3:
-        head(im, "PART 1  ·  THE MULTIVERSE", "THE SACRED TIMELINE")
-        y = picture(im, still(f"{ROOT}/Doom/harvest/loki_hands.mp4", 1.8, gamma=1.15), 318, "LOKI — S2 FINALE (2023)")
-        body(im, "The *TVA* cut every branch to keep one sacred timeline. Then Loki broke it free. Now he holds every *timeline* together.", y + 12)
-    elif n == 4:
-        head(im, "PART 1  ·  THE MULTIVERSE", "INCURSIONS")
-        y = picture(im, still(f"{ROOT}/The Marvels/monica-closes-the-tear.mp4", 15.5), 318, "THE MARVELS (2023)")
-        put(im, burst("8 HOURS", 70, 300, 150, GOLD, INK, seed=19), (900, 330))
-        body(im, "Two universes *collide* like bubbles. In New Avengers (2013) two Earths get *8 hours*: destroy one, or both die.", y + 12)
-    elif n == 5:
-        tag = "CONFIRMED"
-        head(im, "PART 1  ·  THE MULTIVERSE", "THE TIME HEIST LINK")
-        y = picture(im, still(TRAILER, 55.6, gamma=1.1), 318, TR)
-        body(im, "Strange was told one of his variants *caused* an incursion. The final trailer links it all to the *Endgame* time heist.", y + 12)
-    elif n == 6:
-        tag = "CONFIRMED"
-        head(im, "PART 2  ·  THE CHARACTERS", "THE OLD AVENGERS")
-        y = picture(im, still(TRAILER, 159.4, gamma=1.2), 318, TR)
-        body(im, "*Steve*, Thor, Sam and Bucky are back, standing together against Doom.", y + 12, width=900)
-    elif n == 7:
-        tag = "CONFIRMED"
-        head(im, "PART 2  ·  THE CHARACTERS", "STEVE ROGERS")
-        y = picture(im, still(TRAILER, 15.6, gamma=1.15), 318, TR)
-        put(im, bubble(["Steven Grant Rogers?"], 40, 470, tail="bl"), (790, 450))
-        body(im, "Steve stayed in the past with *Peggy*, and they had a son. Doom calls it a *stolen* life.", y + 12)
-    elif n == 8:
-        tag = "CONFIRMED"
-        head(im, "PART 2  ·  THE CHARACTERS", "THOR")
-        y = picture(im, still(TRAILER, 125.3, gamma=1.1), 318, TR)
-        body(im, "Thor is back, and so is his daughter *Love*: the life he built after Endgame.", y + 12, width=900)
-    elif n == 9:
-        tag = "CONFIRMED"
-        head(im, "PART 2  ·  THE CHARACTERS", "THE THUNDERBOLTS")
-        y = picture(im, still(TRAILER, 123.6, gamma=1.15), 318, TR)
-        body(im, "The *new* Avengers, led by Yelena. A second team ready to stand up to *Doom*.", y + 12, width=900)
-    elif n == 10:
-        tag = "CONFIRMED"
-        head(im, "PART 2  ·  THE CHARACTERS", "X-MEN + FANTASTIC FOUR")
-        a = framed(still(TRAILER, 142.0, w=690, max_h=300, gamma=1.1), border=8)
-        b = framed(still(TRAILER, 64.9, w=690, max_h=300, gamma=1.1), border=8)
-        im.alpha_composite(a.rotate(-1.5, expand=True, resample=Image.BICUBIC), (36, 300))
-        im.alpha_composite(b.rotate(1.5, expand=True, resample=Image.BICUBIC), (S - b.width - 40, 520))
-        put(im, caption_box("THE ORIGINAL X-MEN", 28), (850, 420))
-        put(im, caption_box("THE FANTASTIC FOUR", 28, BONE), (230, 700))
-        t = src_tag(TR); im.alpha_composite(t, (S - t.width - 52, 852))
-        body(im, "The original *X-Men* join the fight, and so do the Fantastic Four. Doom kneels by their *son*.", 912, size=34)
-    elif n == 11:
-        tag = "REPORTED"
-        head(im, "PART 2  ·  THE CHARACTERS", "ON DOOM'S SIDE")
-        P = [("Immortal_Hulk_Vol_1_1.jpg", (60, 520, 1296, 1750), "HULK  ·  REPORTED", (290, 455), ACC_HI, -2),
-             ("Scarlet_Witch_Vol_3_1.jpg", (200, 640, 1600, 2040), "WANDA  ·  RUMOUR", (790, 455), (232, 80, 90), 2),
-             ("Doctor_Strange_Vol_1_169.jpg", (280, 760, 1100, 1580), "STRANGE  ·  RUMOUR", (290, 735), GOLD, 1.5),
-             ("Captain_Marvel_Vol_8_1.jpg", (150, 420, 850, 1120), "CAPTAIN MARVEL  ·  RUMOUR", (790, 735), (110, 160, 240), -1.5)]
-        for name, bx, lab, c, col, r in P:
-            a = art(name, bx, 360); sq = a.crop((0, 0, a.width, min(a.height, 200)))
-            put(im, labelled(sq, lab, col, 28).rotate(r, expand=True, resample=Image.BICUBIC), c)
-        body(im, "Hulk, *reportedly* collected by Doom. Rumoured: Wanda back from the dead, Strange and Captain Marvel.", 916, size=32)
-    elif n == 12:
-        head(im, "PART 3  ·  DOCTOR DOOM", "VICTOR VON DOOM")
-        a = framed(art("Fantastic_Four_Vol_1_5.jpg", (0, 0, 1980, 2400), 380))
-        b = framed(art("Books_of_Doom_Vol_1_1.jpg", (0, 650, 2063, 3131), 380))
-        k = min(1, 470 / a.height); a = a.resize((int(a.width * k), int(a.height * k)), Image.LANCZOS)
-        k = min(1, 470 / b.height); b = b.resize((int(b.width * k), int(b.height * k)), Image.LANCZOS)
-        put(im, a.rotate(-2.5, expand=True, resample=Image.BICUBIC), (300, 560))
-        put(im, b.rotate(2, expand=True, resample=Image.BICUBIC), (780, 560))
-        put(im, burst("LATVERIA", 64, 330, 140, GOLD, INK, seed=8), (540, 790))
-        body(im, "Raised in *Latveria*. Mephisto took his mother, a witch, so he mastered *science* and magic to bring her back.", 860, size=34)
-    elif n == 13:
-        tag = "REPORTED"
-        head(im, "PART 3  ·  DOCTOR DOOM", "DOOM'S LINE")
-        y = picture(im, still(TRAILER, 99.2, gamma=1.25), 318, TR)
-        put(im, bubble(["The Avengers are living stolen lives.", "They must be returned."], 38, 700, tail="bl"), (600, 470))
-        put(im, box("MY THEORY", None, BONE, 24, BONE), (S // 2, y + 26))
-        body(im, "Doom lost his own *family* in an incursion, and he blames the Avengers.", y + 62, width=900, size=34)
-    elif n == 14:
-        head(im, "PART 3  ·  DOCTOR DOOM", "TOMORROW WE FIND OUT")
-        y = picture(im, still(TRAILER, 95.6, gamma=1.1), 318, TR)
-        Q = [("WHO WINS?", GOLD), ("WHO DOESN'T SURVIVE?", BONE), ("LOKI'S ROLE?", ACC_HI), ("THE VOID?", BONE), ("BABY FRANKLIN?", GOLD)]
-        rows = [Q[:3], Q[3:]]
-        for r, row in enumerate(rows):
-            els = [caption_box(t, 27, c) for t, c in row]
-            tot = sum(e.width for e in els) + 18 * (len(els) - 1); x = (S - tot) // 2
-            for e in els:
-                im.alpha_composite(e, (x, y + 18 + r * 80)); x += e.width + 18
-    elif n == 15:
-        ph = still(f"{ROOT}/Doom/doom-raw.mp4", 135.6, w=420, max_h=740, gamma=1.03)
-        fr = framed(ph, border=10)
-        im.alpha_composite(fr.rotate(-2, expand=True, resample=Image.BICUBIC), (34, 150))
-        cx = 760
-        put(im, caption_box("17 EPISODES  ·  17 DAYS", 28), (cx, 190))
-        put(im, lettering("THANK", 160, BONE, ACC), (cx, 315))
-        put(im, lettering("YOU!", 160, ACC_HI, BLACK), (cx, 470))
-        put(im, bubble(["For watching every", "episode with me."], 36, 440, tail="bl"), (cx, 690))
-        put(im, caption_box("IN THEATERS  ·  DEC 18", 30, BONE), (cx, 835))
-        put(im, burst("NO SPOILERS!", 60, 440, 160, GOLD, INK, seed=12, sub="comment what you thought"), (cx, 950))
-    border(im)
-    chrome(im, n, tag)
-    return im.convert("RGB")
+    return finish(_slide(n), n)
+
+def _slide(n):
+    P1, P2, P3 = "PART 1  ·  THE MULTIVERSE", "PART 2  ·  THE CHARACTERS", "PART 3  ·  DOCTOR DOOM"
+    if n == 1:
+        page, d = frame(n)
+        d.text((M, 150), "ROAD TO DOOMSDAY  ·  THE FINALE", font=F(MONO, 22), fill=ACC, anchor="lm")
+        y = title(d, "The Doomsday", 186, size=104)
+        f = F(XB, 104); d.text((M, y), "Handbook", font=f, fill=ACC); y += 122
+        rich(d, "Everything to know before *Avengers: Doomsday* hits theaters.", (M, y + 4), size=32, col=GREY)
+        im = still(TRAILER, 138.9, max_h=360)
+        yy = place(page, im, ((S - im.width) // 2, y + 70))
+        x = M
+        for t in ("01  The multiverse", "02  The characters", "03  Doctor Doom"):
+            x = pill(d, (x, yy + 24), t, CARD, INK, 20, LINE) + 14
+        return page
+    if n == 2:
+        return std(n, P1, "What is the multiverse?", TRAILER, 93.0,
+                   "Parallel *universes* existing side by side in one timeline. Every choice a person makes can *branch* into a new one.", gamma=1.45)
+    if n == 3:
+        return std(n, P1, "The sacred timeline", f"{ROOT}/Doom/harvest/loki_hands.mp4", 1.8,
+                   "The *TVA* cut every branch to keep one sacred timeline. Then Loki broke it free. Now he holds every *timeline* together.",
+                   label="Loki, season 2 finale (2023)", gamma=1.2, max_h=380)
+    if n == 4:
+        return std(n, P1, "Incursions", f"{ROOT}/The Marvels/monica-closes-the-tear.mp4", 15.5,
+                   "Two universes *collide* like bubbles. In New Avengers (2013) two Earths get *8 hours*: destroy one, or both die.",
+                   label="The Marvels (2023)")
+    if n == 5:
+        return std(n, P1, "The time heist link", TRAILER, 55.6,
+                   "Strange was told one of his variants *caused* an incursion. The final trailer links it all to the *Endgame* time heist.",
+                   tag="CONFIRMED", gamma=1.1)
+    if n == 6:
+        return std(n, P2, "The old Avengers", TRAILER, 159.4,
+                   "Steve, Thor, Sam and Bucky are *back*, standing together against Doom.", tag="CONFIRMED", gamma=1.2)
+    if n == 7:
+        return std(n, P2, "Steve Rogers", TRAILER, 15.6,
+                   "Steve stayed in the past with *Peggy*, and they had a son. Doom calls it a *stolen* life.", tag="CONFIRMED", gamma=1.1)
+    if n == 8:
+        return std(n, P2, "Thor", TRAILER, 125.3,
+                   "Thor is back, and so is his daughter *Love*: the life he built after Endgame.", tag="CONFIRMED", gamma=1.1)
+    if n == 9:
+        return std(n, P2, "The Thunderbolts", TRAILER, 123.6,
+                   "The *new* Avengers, led by Yelena. A second team ready to stand up to Doom.", tag="CONFIRMED", gamma=1.15)
+    if n == 10:
+        page, d = frame(n, P2, "CONFIRMED")
+        y = title(d, "X-Men and the Fantastic Four", 172)
+        w = (S - 2 * M - 24) // 2
+        a, b = still(TRAILER, 142.0, w=w, gamma=1.1), still(TRAILER, 64.9, w=w, gamma=1.1)
+        yy = place(page, a, (M, y + 22)); place(page, b, (M + w + 24, y + 22))
+        f = F(XB, 26)
+        d.text((M, yy + 16), "The original X-Men", font=f, fill=INK); d.text((M + w + 24, yy + 16), "The Fantastic Four", font=f, fill=INK)
+        y = credit(d, yy + 50)
+        rich(d, "Both teams join the fight, and in the trailer Doom kneels next to the Fantastic Four's *son*.", (M, y + 12))
+        return page
+    if n == 11:
+        page, d = frame(n, P2, "REPORTED")
+        y = title(d, "On Doom's side", 172)
+        w, h = (S - 2 * M - 24) // 2, 236
+        P = [("Immortal_Hulk_Vol_1_1.jpg", (60, 520, 1296, 1750), "Hulk", "REPORTED", REP),
+             ("Scarlet_Witch_Vol_3_1.jpg", (200, 600, 1600, 2000), "Wanda", "RUMOUR", RUM),
+             ("Doctor_Strange_Vol_1_169.jpg", (250, 700, 1150, 1560), "Doctor Strange", "RUMOUR", RUM),
+             ("Captain_Marvel_Vol_8_1.jpg", (100, 330, 880, 1100), "Captain Marvel", "RUMOUR", RUM)]
+        for i, (nm, bx, lab, st, col) in enumerate(P):
+            x = M + (i % 2) * (w + 24); yy = y + 18 + (i // 2) * (h + 84)
+            place(page, cover(nm, bx, w, h), (x, yy), r=18)
+            d.text((x, yy + h + 14), lab, font=F(XB, 28), fill=INK)
+            pill(d, (x + w, yy + h + 14), st, col, INK, 16, anchor="r")
+        d.text((M, S - 120), "Comic covers: Marvel", font=F(MONO, 17), fill=GREY, anchor="lm")
+        return page
+    if n == 12:
+        page, d = frame(n, P3)
+        y = title(d, "Who is Victor Von Doom?", 172)
+        w, h = (S - 2 * M - 24) // 2, 330
+        place(page, cover("Fantastic_Four_Vol_1_5.jpg", (0, 300, 1980, 2400), w, h), (M, y + 22), r=18)
+        place(page, cover("Books_of_Doom_Vol_1_1.jpg", (0, 700, 2063, 3131), w, h), (M + w + 24, y + 22), r=18)
+        yy = y + 22 + h
+        d.text((M, yy + 12), "Fantastic Four #5 (1962)", font=F(MONO, 17), fill=GREY, anchor="lt")
+        d.text((M + w + 24, yy + 12), "Books of Doom #1 (2005)", font=F(MONO, 17), fill=GREY, anchor="lt")
+        rich(d, "Raised in *Latveria*. Mephisto took his mother, a witch, so he mastered *science* and magic to bring her back.", (M, yy + 56))
+        return page
+    if n == 13:
+        page, d = frame(n, P3, "REPORTED")
+        y = title(d, "Doom's line", 172)
+        im = still(TRAILER, 99.2, max_h=300, gamma=1.3)
+        yy = place(page, im, ((S - im.width) // 2, y + 22))
+        yy = credit(d, yy, TR, (S - im.width) // 2)
+        d.rectangle([M, yy + 14, M + 8, yy + 150], fill=ACC)
+        f = F(XB, 40); qy = yy + 14
+        for ln in ("“The Avengers are living stolen", "lives. They must be returned.”"):
+            d.text((M + 32, qy), ln, font=f, fill=INK); qy += 54
+        pill(d, (M + 32, qy + 14), "MY THEORY", BG, INK, 16, INK)
+        rich(d, "Doom lost his own *family* in an incursion.", (M + 210, qy + 10), size=30, width=S - 2 * M - 210)
+        return page
+    if n == 14:
+        page, d = frame(n, P3)
+        y = title(d, "Tomorrow we find out", 172)
+        im = still(TRAILER, 95.6, max_h=330, gamma=1.1)
+        yy = place(page, im, ((S - im.width) // 2, y + 22))
+        yy = credit(d, yy, TR, (S - im.width) // 2)
+        Q = ["Who wins?", "Who doesn't survive?", "What is Loki's role?", "Is The Void in it?", "Is Baby Franklin?"]
+        f, fn = F(SB, 30), F(XB, 30)
+        for i, q in enumerate(Q):
+            x = M; qy = yy + 8 + i * 48
+            d.text((x, qy), f"{i + 1:02d}", font=fn, fill=ACC); d.text((x + 56, qy), q, font=f, fill=INK)
+        return page
+    if n == 15:
+        page, d = frame(n)
+        ph = still(f"{ROOT}/Doom/doom-raw.mp4", 135.6, w=420, max_h=746, gamma=1.03)
+        place(page, ph, (M, 150), r=26)
+        x = M + ph.width + 56; w = S - M - x
+        d.text((x, 176), "17 EPISODES  ·  17 DAYS", font=F(MONO, 20), fill=ACC, anchor="lm")
+        f = F(XB, 92); d.text((x, 214), "Thank", font=f, fill=INK); d.text((x, 314), "you.", font=f, fill=ACC)
+        y = rich(d, "For watching every episode of *Road to Doomsday* with me.", (x, 450), size=30, width=w, col=INK)
+        d.line([(x, y + 26), (S - M, y + 26)], fill=LINE, width=2)
+        d.text((x, y + 56), "Avengers: Doomsday", font=F(XB, 30), fill=INK)
+        d.text((x, y + 98), "In theaters December 18", font=F(SB, 28), fill=GREY)
+        pill(d, (x, y + 158), "NO SPOILERS, PLEASE", INK, (255, 255, 255), 18)
+        rich(d, "Comment what you think after you watch.", (x, y + 222), size=26, width=w, col=GREY)
+        return page
 
 if __name__ == "__main__":
-    import sys
     os.makedirs(OUT, exist_ok=True)
     only = [int(x) for x in sys.argv[1].split(",")] if len(sys.argv) > 1 else range(1, N + 1)
     for n in only:
-        slide(n).save(f"{OUT}/slide_{n:02d}.jpg", quality=95, subsampling=0); print("slide", n)
+        slide(n).convert("RGB").save(f"{OUT}/slide_{n:02d}.jpg", quality=95, subsampling=0); print("slide", n)
     th = [Image.open(f"{OUT}/slide_{n:02d}.jpg").resize((360, 360)) for n in range(1, N + 1) if os.path.exists(f"{OUT}/slide_{n:02d}.jpg")]
-    sheet = Image.new("RGB", (360 * 5, 360 * ((len(th) + 4) // 5)), INK)
-    for i, t in enumerate(th): sheet.paste(t, ((i % 5) * 360, (i // 5) * 360))
+    sheet = Image.new("RGB", (360 * 5 + 24, 360 * ((len(th) + 4) // 5) + 24), (210, 212, 216))
+    for i, t in enumerate(th): sheet.paste(t, (12 + (i % 5) * 360, 12 + (i // 5) * 360))
     sheet.save(f"{OUT}/contact.jpg", quality=88)
