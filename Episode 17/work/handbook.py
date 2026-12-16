@@ -279,14 +279,30 @@ def _slide(n):
                    tag="CONFIRMED", gamma=1.1, max_h=360)
     if n == 14:
         page, d = frame(n, P2, "CONFIRMED")
-        y = title(d, "X-Men in the trailer", 172)
-        w = (S - 2 * M - 24) // 2
-        it = [(still(TRAILER, 141.6, w=w, max_h=230, gamma=1.1), "Cyclops", "James Marsden"),
-              (still(TRAILER, 140.6, w=w, max_h=230, gamma=1.1), "Beast", "Kelsey Grammer"),
-              (still(TRAILER, 144.6, w=w, max_h=230, gamma=1.1), "Gambit", "Channing Tatum"),
-              (still(TRAILER, 146.5, w=w, max_h=230, gamma=1.1), "Mystique", "Rebecca Romijn")]
-        yy = grid4(page, d, y + 22, it, h=it[0][0].height)
-        rich(d, "*Wolverine* and Deadpool? Not confirmed yet.", (M, yy - 6), size=28)
+        y = title(d, "Meet the X-Men", 172)
+        X = [("professor.png", "Professor X", "Patrick Stewart"), ("magneto.png", "Magneto", "Ian McKellen"),
+             ("cyclops.png", "Cyclops", "James Marsden"), ("mystique.jpeg", "Mystique", "Rebecca Romijn"),
+             ("nightcrawler.jpeg", "Nightcrawler", "Alan Cumming"), ("beast.png", "Beast", "Kelsey Grammer"),
+             ("gambit.png", "Gambit", "Channing Tatum")]
+        g = 16; w = (S - 2 * M - 3 * g) // 4; h = int(w * 1.1)
+        for i in range(8):
+            x = M + (i % 4) * (w + g); yy = y + 22 + (i // 4) * (h + 82)
+            if i < len(X):
+                f, nm, ac = X[i]
+                im = Image.open(f"{PICS}/xmen_{f}").convert("RGB")
+                k = max(w / im.width, h / im.height)
+                im = im.resize((int(im.width * k) + 1, int(im.height * k) + 1), Image.LANCZOS)
+                l = (im.width - w) // 2; t = int((im.height - h) * 0.15)
+                place(page, im.crop((l, t, l + w, t + h)), (x, yy), r=16)
+                d.text((x + 2, yy + h + 12), nm, font=F(XB, 24), fill=INK)
+                d.text((x + 2, yy + h + 44), ac, font=F(SB, 19), fill=GREY)
+            else:
+                d.rounded_rectangle([x, yy, x + w, yy + h], 16, fill=CARD, outline=LINE, width=2)
+                d.text((x + w / 2, yy + h / 2 - 34), "?", font=F(XB, 80), fill=LINE, anchor="mm")
+                d.text((x + w / 2, yy + h / 2 + 40), "Wolverine", font=F(XB, 24), fill=INK, anchor="mm")
+                d.text((x + 2, yy + h + 12), "Not confirmed", font=F(XB, 24), fill=GREY)
+                d.text((x + 2, yy + h + 44), "Deadpool too", font=F(SB, 19), fill=GREY)
+        d.text((M, y + 22 + 2 * (h + 82) + 6), "Art: Avengers: Doomsday character posters and promo stills", font=F(MONO, 17), fill=GREY, anchor="lt")
         return page
     if n == 15:
         page, d = frame(n, P2, "CONFIRMED")
