@@ -184,15 +184,17 @@ def _slide(n):
     P0, P1, P2, P3 = "THE SERIES", "PART 1  ·  THE MULTIVERSE", "PART 2  ·  THE CHARACTERS", "PART 3  ·  DOCTOR DOOM"
     if n == 1:
         page, d = frame(n)
-        d.text((M, 150), "ROAD TO DOOMSDAY  ·  ALL 17 EPISODES", font=F(MONO, 22), fill=ACC, anchor="lm")
-        y = title(d, "The Doomsday", 186, size=104)
-        f = F(XB, 104); d.text((M, y), "Handbook", font=f, fill=ACC); y += 122
-        yb = rich(d, "17 days of the series in one post, before *Avengers: Doomsday* on December 18.", (M, y + 4), size=32, col=GREY)
-        im = still(TRAILER, 138.9, max_h=320)
-        yy = place(page, im, ((S - im.width) // 2, yb + 26))
+        im = pic("doomsday_cast_art.jpg", max_h=560)
+        yy = place(page, im, ((S - im.width) // 2, 118))
+        d.text((M, yy + 40), "ROAD TO DOOMSDAY  ·  ALL 17 EPISODES", font=F(MONO, 22), fill=ACC, anchor="lm")
+        f = F(XB, 84)
+        d.text((M, yy + 64), "The Doomsday", font=f, fill=INK)
+        d.text((M + tl("The Doomsday ", f), yy + 64), "Handbook", font=f, fill=ACC) if tl("The Doomsday Handbook", f) <= S - 2 * M else \
+            d.text((M, yy + 158), "Handbook", font=f, fill=ACC)
+        yb = yy + (64 + 96 if tl("The Doomsday Handbook", f) <= S - 2 * M else 158 + 96)
         x = M
         for t in ("01  The multiverse", "02  The characters", "03  Doctor Doom"):
-            x = pill(d, (x, yy + 24), t, CARD, INK, 20, LINE) + 14
+            x = pill(d, (x, yb + 18), t, CARD, INK, 20, LINE) + 14
         return page
     if n == 2:
         page, d = frame(n, P0)

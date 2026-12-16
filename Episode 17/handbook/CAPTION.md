@@ -22,6 +22,6 @@ Sentry or the Void: which Bob shows up in Doomsday? 👇
 **Hashtags**
 #AvengersDoomsday #DoctorDoom #Multiverse #Loki #SteveRogers #CaptainAmerica #Thor #Thunderbolts #NewAvengers #Sentry #TheVoid #XMen #FantasticFour #SecretWars #MCU #Marvel #RoadToDoomsday #MarvelFans
 
-**Alt text (slide 1):** "The Doomsday Handbook" title over a still of Doctor Doom with his arms open on a battlefield.
+**Alt text (slide 1):** "The Doomsday Handbook" title under artwork of the Doomsday cast: Doctor Doom's mask in the centre, surrounded by the Avengers, Thunderbolts, Fantastic Four, Wakandans and X-Men.
 
-Fan-made commentary. Stills from the Avengers: Doomsday final trailer, Loki, The Marvels, Ant-Man and the Wasp: Quantumania and Thunderbolts*; the Thunderbolts* poster; comic covers from Marvel. All characters belong to their owners.
+Fan-made commentary. Stills from the Avengers: Doomsday final trailer, Loki, The Marvels, Ant-Man and the Wasp: Quantumania and Thunderbolts*; the Thunderbolts* poster; Doomsday cast artwork on the cover; comic covers from Marvel. All characters belong to their owners.
