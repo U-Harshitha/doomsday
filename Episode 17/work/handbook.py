@@ -1,5 +1,5 @@
-"""The Doomsday Handbook: 15 square (1080x1080) Instagram carousel slides, clean light editorial theme.
-python handbook.py [n,n,...]  -> ../handbook/slide_01.jpg ... slide_15.jpg + ../handbook/contact.jpg
+"""The Doomsday Handbook: 20 square (1080x1080) Instagram carousel slides, clean light editorial theme.
+python handbook.py [n,n,...]  -> ../handbook/slide_01.jpg ... slide_20.jpg + ../handbook/contact.jpg
 Movie stills are shown whole (scaled, never cropped). Comic covers come from Doom/comics (Marvel Database scans)."""
 import os, io, subprocess, shutil, sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
@@ -10,7 +10,7 @@ ROOT = os.path.abspath("../..")
 TRAILER = f"{ROOT}/avengers-doomsday-final-trailer-in-theaters-december-18-804-ytshorts.savetube.me.mp4"
 COMICS = f"{ROOT}/Doom/comics"
 OUT = f"{ROOT}/Episode 17/handbook"
-N = 15
+N = 20
 
 # light theme (series colours where they apply)
 BG = (250, 250, 247)                 # paper white
@@ -148,113 +148,197 @@ def std(n, part, head, src, t, text, tag=None, label=TR, gamma=1.0, max_h=392):
     return page
 
 # ---------- the slides ----------
+PICS = f"{OUT}/pics"
+TB = "Thunderbolts* (2025)"
+
+def pic(name, w=S - 2 * M, max_h=392, box=None, gamma=1.0):
+    """a picture file scaled whole (box crops posters only, never movie stills)"""
+    im = Image.open(f"{PICS}/{name}").convert("RGB")
+    if box: im = im.crop(box)
+    k = min(w / im.width, max_h / im.height)
+    im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+    return ImageEnhance.Brightness(im).enhance(gamma) if gamma != 1.0 else im
+
+def std_im(n, part, head, im, text, label, tag=None, size=38):
+    page, d = frame(n, part, tag)
+    y = title(d, head, 172)
+    y = place(page, im, ((S - im.width) // 2, y + 22))
+    y = credit(d, y, label, (S - im.width) // 2)
+    rich(d, text, (M, y + 14), size=size)
+    return page
+
+def grid4(page, d, y, items, h=230):
+    """2x2 grid of whole stills with a name and a small grey line under each"""
+    w = (S - 2 * M - 24) // 2
+    for i, (im, name, sub) in enumerate(items):
+        x = M + (i % 2) * (w + 24); yy = y + (i // 2) * (h + 86)
+        place(page, im, (x + (w - im.width) // 2, yy), r=18)
+        d.text((x, yy + h + 12), name, font=F(XB, 27), fill=INK)
+        d.text((x, yy + h + 48), sub, font=F(SB, 21), fill=GREY)
+    return y + 2 * (h + 86)
+
 def slide(n):
     return finish(_slide(n), n)
 
 def _slide(n):
-    P1, P2, P3 = "PART 1  ·  THE MULTIVERSE", "PART 2  ·  THE CHARACTERS", "PART 3  ·  DOCTOR DOOM"
+    P0, P1, P2, P3 = "THE SERIES", "PART 1  ·  THE MULTIVERSE", "PART 2  ·  THE CHARACTERS", "PART 3  ·  DOCTOR DOOM"
     if n == 1:
         page, d = frame(n)
-        d.text((M, 150), "ROAD TO DOOMSDAY  ·  THE FINALE", font=F(MONO, 22), fill=ACC, anchor="lm")
+        d.text((M, 150), "ROAD TO DOOMSDAY  ·  ALL 17 EPISODES", font=F(MONO, 22), fill=ACC, anchor="lm")
         y = title(d, "The Doomsday", 186, size=104)
         f = F(XB, 104); d.text((M, y), "Handbook", font=f, fill=ACC); y += 122
-        rich(d, "Everything to know before *Avengers: Doomsday* hits theaters.", (M, y + 4), size=32, col=GREY)
-        im = still(TRAILER, 138.9, max_h=360)
-        yy = place(page, im, ((S - im.width) // 2, y + 70))
+        yb = rich(d, "17 days of the series in one post, before *Avengers: Doomsday* on December 18.", (M, y + 4), size=32, col=GREY)
+        im = still(TRAILER, 138.9, max_h=320)
+        yy = place(page, im, ((S - im.width) // 2, yb + 26))
         x = M
         for t in ("01  The multiverse", "02  The characters", "03  Doctor Doom"):
             x = pill(d, (x, yy + 24), t, CARD, INK, 20, LINE) + 14
         return page
     if n == 2:
-        return std(n, P1, "What is the multiverse?", TRAILER, 93.0,
-                   "Parallel *universes* existing side by side in one timeline. Every choice a person makes can *branch* into a new one.", gamma=1.45)
+        page, d = frame(n, P0)
+        y = title(d, "17 days, 17 episodes", 172)
+        rich(d, "Every hero and story we covered on the road to Doomsday:", (M, y + 6), size=30, col=GREY)
+        T = ["Iron Man", "Thor", "Captain America", "Sam & Bucky", "Black Widow family", "Black Panther & Namor",
+             "Loki", "Ant-Man", "Hulk & Shang-Chi", "Doctor Strange", "Wanda & Vision", "Spider-Man",
+             "Thunderbolts", "Fantastic Four", "X-Men, part 1", "X-Men, part 2", "Doom & the multiverse"]
+        f = F(SB, 30); x, yy = M, y + 76
+        for i, t in enumerate(T):
+            last = i == len(T) - 1
+            w = tl(t, f) + 40
+            if x + w > S - M: x, yy = M, yy + 76
+            d.rounded_rectangle([x, yy, x + w, yy + 60], 30, fill=ACC if last else CARD, outline=None if last else LINE, width=2)
+            d.text((x + w / 2, yy + 31), t, font=f, fill=(255, 255, 255) if last else INK, anchor="mm")
+            x += w + 12
+        rich(d, "Swipe for the short version of *all* of it.", (M, yy + 110), size=32)
+        return page
     if n == 3:
-        return std(n, P1, "The sacred timeline", f"{ROOT}/Doom/harvest/loki_hands.mp4", 1.8,
-                   "The *TVA* cut every branch to keep one sacred timeline. Then Loki broke it free. Now he holds every *timeline* together.",
-                   label="Loki, season 2 finale (2023)", gamma=1.2, max_h=380)
+        return std(n, P1, "What is the multiverse?", TRAILER, 93.0,
+                   "Endless *realities* side by side. Every big choice can split off a new *branch*: a world where things went differently.", gamma=1.45)
     if n == 4:
-        return std(n, P1, "Incursions", f"{ROOT}/The Marvels/monica-closes-the-tear.mp4", 15.5,
-                   "Two universes *collide* like bubbles. In New Avengers (2013) two Earths get *8 hours*: destroy one, or both die.",
-                   label="The Marvels (2023)")
+        return std(n, P1, "Who guards the timelines?", f"{ROOT}/Doom/harvest/loki_hands.mp4", 1.8,
+                   "The *TVA* used to cut off every new branch. At the end of Loki season 2, Loki gives up everything to hold *all* of them together.",
+                   label="Loki, season 2 finale (2023)", gamma=1.2, max_h=380)
     if n == 5:
-        return std(n, P1, "The time heist link", TRAILER, 55.6,
-                   "Strange was told one of his variants *caused* an incursion. The final trailer links it all to the *Endgame* time heist.",
-                   tag="CONFIRMED", gamma=1.1)
+        return std(n, P1, "When universes collide", f"{ROOT}/The Marvels/monica-closes-the-tear.mp4", 15.5,
+                   "That collision is an *incursion*: two realities touch and one destroys the other. The Marvels showed a *tear* between worlds.",
+                   label="The Marvels (2023)")
     if n == 6:
-        return std(n, P2, "The old Avengers", TRAILER, 159.4,
-                   "Steve, Thor, Sam and Bucky are *back*, standing together against Doom.", tag="CONFIRMED", gamma=1.2)
+        return std(n, P1, "From Kang to Doom", f"{ROOT}/Doom/harvest/council.mp4", 0.4,
+                   "The saga was built around *Kang* and his council of variants. In 2024 Marvel changed course: the big villain is now *Doctor Doom*.",
+                   label="Ant-Man and the Wasp: Quantumania (2023)", gamma=1.5)
     if n == 7:
-        return std(n, P2, "Steve Rogers", TRAILER, 15.6,
-                   "Steve stayed in the past with *Peggy*, and they had a son. Doom calls it a *stolen* life.", tag="CONFIRMED", gamma=1.1)
+        return std(n, P2, "The originals", TRAILER, 159.4,
+                   "Tony is gone, but *Steve Rogers* is back, and Thor is fighting to protect his daughter *Love*.", tag="CONFIRMED", gamma=1.2)
     if n == 8:
-        return std(n, P2, "Thor", TRAILER, 125.3,
-                   "Thor is back, and so is his daughter *Love*: the life he built after Endgame.", tag="CONFIRMED", gamma=1.1)
+        return std(n, P2, "Captain America now", TRAILER, 114.6,
+                   "Sam Wilson carries the *shield* and wants to rebuild the Avengers. Bucky left politics for the *Thunderbolts*.",
+                   tag="CONFIRMED", gamma=1.4)
     if n == 9:
-        return std(n, P2, "The Thunderbolts", TRAILER, 123.6,
-                   "The *new* Avengers, led by Yelena. A second team ready to stand up to Doom.", tag="CONFIRMED", gamma=1.15)
+        return std(n, P2, "Wakanda and Talokan", TRAILER, 128.5,
+                   "Shuri is *Black Panther* now. M'Baku and Namor, king of the underwater nation *Talokan*, are in the cast too.",
+                   tag="CONFIRMED", gamma=1.1)
     if n == 10:
         page, d = frame(n, P2, "CONFIRMED")
-        y = title(d, "X-Men and the Fantastic Four", 172)
-        w = (S - 2 * M - 24) // 2
-        a, b = still(TRAILER, 142.0, w=w, gamma=1.1), still(TRAILER, 64.9, w=w, gamma=1.1)
-        yy = place(page, a, (M, y + 22)); place(page, b, (M + w + 24, y + 22))
-        f = F(XB, 26)
-        d.text((M, yy + 16), "The original X-Men", font=f, fill=INK); d.text((M + w + 24, yy + 16), "The Fantastic Four", font=f, fill=INK)
-        y = credit(d, yy + 50)
-        rich(d, "Both teams join the fight, and in the trailer Doom kneels next to the Fantastic Four's *son*.", (M, y + 12))
+        y = title(d, "Meet the Thunderbolts", 172)
+        im = pic("thunderbolts_poster.jpg", max_h=380, box=(0, 610, 1500, 1330))
+        yy = place(page, im, ((S - im.width) // 2, y + 22))
+        yy = credit(d, yy, "Thunderbolts* poster (2025)", (S - im.width) // 2)
+        P = [("Yelena Belova", "The leader, Natasha's sister"), ("Bucky Barnes", "The Winter Soldier"),
+             ("Red Guardian", "Yelena's dad, Russia's super-soldier"), ("John Walker", "U.S. Agent"),
+             ("Ghost", "Phases through walls"), ("Bob", "The Sentry")]
+        w = (S - 2 * M) // 2
+        for i, (a, b) in enumerate(P):
+            x = M + (i % 2) * w; ty = yy + 10 + (i // 2) * 72
+            d.text((x, ty), a, font=F(XB, 29), fill=INK)
+            d.text((x, ty + 35), b, font=F(SB, 23), fill=GREY)
         return page
     if n == 11:
-        page, d = frame(n, P2, "REPORTED")
-        y = title(d, "On Doom's side", 172)
-        w, h = (S - 2 * M - 24) // 2, 236
-        P = [("Immortal_Hulk_Vol_1_1.jpg", (60, 520, 1296, 1750), "Hulk", "REPORTED", REP),
-             ("Scarlet_Witch_Vol_3_1.jpg", (200, 600, 1600, 2000), "Wanda", "RUMOUR", RUM),
-             ("Doctor_Strange_Vol_1_169.jpg", (250, 700, 1150, 1560), "Doctor Strange", "RUMOUR", RUM),
-             ("Captain_Marvel_Vol_8_1.jpg", (100, 330, 880, 1100), "Captain Marvel", "RUMOUR", RUM)]
-        for i, (nm, bx, lab, st, col) in enumerate(P):
-            x = M + (i % 2) * (w + 24); yy = y + 18 + (i // 2) * (h + 84)
-            place(page, cover(nm, bx, w, h), (x, yy), r=18)
-            d.text((x, yy + h + 14), lab, font=F(XB, 28), fill=INK)
-            pill(d, (x + w, yy + h + 14), st, col, INK, 16, anchor="r")
-        d.text((M, S - 120), "Comic covers: Marvel", font=F(MONO, 17), fill=GREY, anchor="lm")
-        return page
+        return std_im(n, P2, "The New Avengers", pic("Valentina_with_the_Thunderbolts.jpg", max_h=372),
+                      "Valentina sells the misfits to the world as the *New Avengers*. Sam is building his own team, so there are *two* Avengers now.",
+                      TB, tag="CONFIRMED")
     if n == 12:
-        page, d = frame(n, P3)
-        y = title(d, "Who is Victor Von Doom?", 172)
-        w, h = (S - 2 * M - 24) // 2, 330
-        place(page, cover("Fantastic_Four_Vol_1_5.jpg", (0, 300, 1980, 2400), w, h), (M, y + 22), r=18)
-        place(page, cover("Books_of_Doom_Vol_1_1.jpg", (0, 700, 2063, 3131), w, h), (M + w + 24, y + 22), r=18)
-        yy = y + 22 + h
-        d.text((M, yy + 12), "Fantastic Four #5 (1962)", font=F(MONO, 17), fill=GREY, anchor="lt")
-        d.text((M + w + 24, yy + 12), "Books of Doom #1 (2005)", font=F(MONO, 17), fill=GREY, anchor="lt")
-        rich(d, "Raised in *Latveria*. Mephisto took his mother, a witch, so he mastered *science* and magic to bring her back.", (M, yy + 56))
+        page, d = frame(n, P2)
+        y = title(d, "Bob: the Sentry and the Void", 172)
+        w = (S - 2 * M - 24) // 2
+        a, b = pic("Sentry_appears.png", w=w, max_h=300), pic("Void_levitating_in_NYC.png", w=w, max_h=300, gamma=1.1)
+        yy = place(page, a, (M, y + 22)); place(page, b, (M + w + 24, y + 22))
+        for x, lab, col, head, txt in ((M, "THE GOOD SIDE", CONF, "The Sentry", "Golden hero with super strength and flight. Earth's most powerful man."),
+                                       (M + w + 24, "THE BAD SIDE", INK, "The Void", "His depression made real. It pulls people into shadow, trapped in their worst memories.")):
+            pill(d, (x, yy + 18), lab, col, (255, 255, 255) if col == INK else INK, 16)
+            d.text((x, yy + 66), head, font=F(XB, 30), fill=INK)
+            ey = rich(d, txt, (x, yy + 110), size=25, width=w, col=GREY, lh=1.38)
+        d.line([(M, ey + 24), (S - M, ey + 24)], fill=LINE, width=2)
+        rich(d, "Lewis Pullman is in the Doomsday cast. Which side *shows up* is the big question.", (M, ey + 48), size=32)
+        d.text((M, S - 120), "Stills: " + TB, font=F(MONO, 17), fill=GREY, anchor="lm")
         return page
     if n == 13:
-        page, d = frame(n, P3, "REPORTED")
-        y = title(d, "Doom's line", 172)
-        im = still(TRAILER, 99.2, max_h=300, gamma=1.3)
-        yy = place(page, im, ((S - im.width) // 2, y + 22))
-        yy = credit(d, yy, TR, (S - im.width) // 2)
-        d.rectangle([M, yy + 14, M + 8, yy + 150], fill=ACC)
-        f = F(XB, 40); qy = yy + 14
-        for ln in ("“The Avengers are living stolen", "lives. They must be returned.”"):
-            d.text((M + 32, qy), ln, font=f, fill=INK); qy += 54
-        pill(d, (M + 32, qy + 14), "MY THEORY", BG, INK, 16, INK)
-        rich(d, "Doom lost his own *family* in an incursion.", (M + 210, qy + 10), size=30, width=S - 2 * M - 210)
-        return page
+        return std(n, P2, "The X-Men are back", TRAILER, 142.0,
+                   "The *original* Fox cast returns: Patrick Stewart, Ian McKellen, James Marsden, Rebecca Romijn, Alan Cumming, Kelsey Grammer and Channing Tatum.",
+                   tag="CONFIRMED", gamma=1.1, max_h=360)
     if n == 14:
-        page, d = frame(n, P3)
-        y = title(d, "Tomorrow we find out", 172)
-        im = still(TRAILER, 95.6, max_h=330, gamma=1.1)
-        yy = place(page, im, ((S - im.width) // 2, y + 22))
-        yy = credit(d, yy, TR, (S - im.width) // 2)
-        Q = ["Who wins?", "Who doesn't survive?", "What is Loki's role?", "Is The Void in it?", "Is Baby Franklin?"]
-        f, fn = F(SB, 30), F(XB, 30)
-        for i, q in enumerate(Q):
-            x = M; qy = yy + 8 + i * 48
-            d.text((x, qy), f"{i + 1:02d}", font=fn, fill=ACC); d.text((x + 56, qy), q, font=f, fill=INK)
+        page, d = frame(n, P2, "CONFIRMED")
+        y = title(d, "X-Men in the trailer", 172)
+        w = (S - 2 * M - 24) // 2
+        it = [(still(TRAILER, 141.6, w=w, max_h=230, gamma=1.1), "Cyclops", "James Marsden"),
+              (still(TRAILER, 140.6, w=w, max_h=230, gamma=1.1), "Beast", "Kelsey Grammer"),
+              (still(TRAILER, 144.6, w=w, max_h=230, gamma=1.1), "Gambit", "Channing Tatum"),
+              (still(TRAILER, 146.5, w=w, max_h=230, gamma=1.1), "Mystique", "Rebecca Romijn")]
+        yy = grid4(page, d, y + 22, it, h=it[0][0].height)
+        rich(d, "*Wolverine* and Deadpool? Not confirmed yet.", (M, yy - 6), size=28)
         return page
     if n == 15:
+        page, d = frame(n, P2, "CONFIRMED")
+        y = title(d, "The Fantastic Four", 172)
+        w = (S - 2 * M - 24) // 2
+        a, b = still(TRAILER, 65.5, w=w, gamma=1.3), still(TRAILER, 66.6, w=w, gamma=1.3)
+        yy = place(page, a, (M, y + 22)); place(page, b, (M + w + 24, y + 22))
+        f = F(XB, 26)
+        d.text((M, yy + 16), "Reed and Sue", font=f, fill=INK); d.text((M + w + 24, yy + 16), "Johnny and Ben", font=f, fill=INK)
+        y = credit(d, yy + 50)
+        rich(d, "They come from *Earth-828*. In First Steps they stop Galactus and welcome baby *Franklin*, and Doom is already watching.", (M, y + 12))
+        return page
+    if n == 16:
+        page, d = frame(n, P3)
+        y = title(d, "Who is Doctor Doom?", 172)
+        w, h = (S - 2 * M - 24) // 2, 330
+        place(page, cover("Fantastic_Four_Vol_1_5.jpg", (0, 300, 1980, 2400), w, h), (M, y + 22), r=18)
+        place(page, cover("Doctor_Doom_Vol_1_1.jpg", (0, 330, 1280, 1968), w, h), (M + w + 24, y + 22), r=18)
+        yy = y + 22 + h
+        d.text((M, yy + 12), "Fantastic Four #5 (1962)", font=F(MONO, 17), fill=GREY, anchor="lt")
+        d.text((M + w + 24, yy + 12), "Doctor Doom #1 (2019)", font=F(MONO, 17), fill=GREY, anchor="lt")
+        rich(d, "Created by Stan Lee and Jack Kirby in *1962*. Ruler of Latveria, genius inventor, *sorcerer*, and the Fantastic Four's greatest enemy.", (M, yy + 56))
+        return page
+    if n == 17:
+        return std(n, P3, "Same face, other side", TRAILER, 85.5,
+                   "Robert Downey Jr. played Tony Stark for 11 years. At Comic-Con 2024 he took off a mask and was revealed as *Doctor Doom*.",
+                   tag="CONFIRMED", gamma=1.2)
+    if n == 18:
+        page, d = frame(n, P3)
+        y = title(d, "What comes after", 172)
+        h = 420; w = 290
+        place(page, cover("Secret_Wars_Vol_1_1.jpg", (0, 0, 900, 1366), w, h), (M, y + 26), r=18)
+        x = M + w + 44; tw = S - M - x
+        d.text((x, y + 34), "Secret Wars (2015)", font=F(MONO, 18), fill=GREY, anchor="lt")
+        yy = rich(d, "In the comic, the multiverse dies and Doom rebuilds what's left into *Battleworld*, with himself as God Emperor.", (x, y + 74), size=31, width=tw)
+        d.line([(x, yy + 20), (S - M, yy + 20)], fill=LINE, width=2)
+        d.text((x, yy + 44), "Avengers: Secret Wars", font=F(XB, 30), fill=INK)
+        d.text((x, yy + 86), "Next, in December 2027", font=F(SB, 26), fill=GREY)
+        return page
+    if n == 19:
+        page, d = frame(n, "BEFORE YOU GO")
+        y = title(d, "Before December 18", 172)
+        rich(d, "Short on time? Watch these six and you're ready:", (M, y + 6), size=30, col=GREY)
+        L = [("Avengers: Endgame", "2019"), ("Loki, season 2", "2023"), ("Captain America: Brave New World", "2025"),
+             ("Thunderbolts*", "2025"), ("The Fantastic Four: First Steps", "2025"), ("X-Men: Days of Future Past", "2014")]
+        f, fn, fy = F(SB, 32), F(XB, 32), F(MONO, 20)
+        yy = y + 72
+        for i, (t, yr) in enumerate(L):
+            d.text((M, yy), f"{i + 1:02d}", font=fn, fill=ACC); d.text((M + 64, yy), t, font=f, fill=INK)
+            d.text((S - M, yy + 20), yr, font=fy, fill=GREY, anchor="rm")
+            if i < len(L) - 1: d.line([(M, yy + 60), (S - M, yy + 60)], fill=LINE, width=2)
+            yy += 76
+        return page
+    if n == 20:
         page, d = frame(n)
         ph = still(f"{ROOT}/Doom/doom-raw.mp4", 135.6, w=420, max_h=746, gamma=1.03)
         place(page, ph, (M, 150), r=26)
@@ -266,7 +350,7 @@ def _slide(n):
         d.text((x, y + 56), "Avengers: Doomsday", font=F(XB, 30), fill=INK)
         d.text((x, y + 98), "In theaters December 18", font=F(SB, 28), fill=GREY)
         pill(d, (x, y + 158), "NO SPOILERS, PLEASE", INK, (255, 255, 255), 18)
-        rich(d, "Comment what you think after you watch.", (x, y + 222), size=26, width=w, col=GREY)
+        rich(d, "Save this and send it to your movie buddy.", (x, y + 222), size=26, width=w, col=GREY)
         return page
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
 # The Doomsday Handbook: Instagram carousel post
 
-15 square slides (1080x1080), upload in order: `slide_01.jpg` … `slide_15.jpg`.
+20 square slides (1080x1080), upload in order: `slide_01.jpg` … `slide_20.jpg` (Instagram allows up to 20 per carousel). `Doomsday_Handbook_slides.zip` has all 20.
 
 **Caption**
 
-The Doomsday Handbook 📖💚 Everything you need before Avengers: Doomsday hits theaters. Save this for tomorrow!
+The Doomsday Handbook 📖💚 All 17 episodes of Road to Doomsday in one post. Save this before December 18!
 
-🌌 Part 1: The multiverse, the sacred timeline, incursions, and the time-heist link
-🦸 Part 2: The old Avengers, Steve & Peggy, Thor & Love, the Thunderbolts, the X-Men, the Fantastic Four, and who's on Doom's side
-⚡ Part 3: Victor Von Doom, his "stolen lives" line, and what we find out tomorrow
+🌌 Part 1: The multiverse, the TVA, incursions, and how Kang became Doom
+🦸 Part 2: The originals, Sam's Captain America, Wakanda, the Thunderbolts, the Sentry vs the Void, the X-Men and the Fantastic Four
+⚡ Part 3: Who Doctor Doom is, why RDJ under the mask matters, and Secret Wars
+🍿 Plus the six things to watch before you go
 
 17 episodes. 17 days. Thank you for watching every single one with me 🙏
 
@@ -16,11 +17,11 @@ Avengers: Doomsday is in theaters December 18. Comment what you think after you 
 
 **Pinned comment**
 
-Which slide are you most excited about? Who do you think doesn't survive? 👇
+Sentry or the Void: which Bob shows up in Doomsday? 👇
 
 **Hashtags**
-#AvengersDoomsday #DoctorDoom #Multiverse #Incursion #Loki #SteveRogers #CaptainAmerica #Thor #Thunderbolts #XMen #FantasticFour #SecretWars #MCU #Marvel #MarvelTheory #RoadToDoomsday #MarvelFans
+#AvengersDoomsday #DoctorDoom #Multiverse #Loki #SteveRogers #CaptainAmerica #Thor #Thunderbolts #NewAvengers #Sentry #TheVoid #XMen #FantasticFour #SecretWars #MCU #Marvel #RoadToDoomsday #MarvelFans
 
 **Alt text (slide 1):** "The Doomsday Handbook" title over a still of Doctor Doom with his arms open on a battlefield.
 
-Fan-made commentary. Stills from the Avengers: Doomsday final trailer, Loki and The Marvels; comic covers from Marvel. All characters belong to their owners.
+Fan-made commentary. Stills from the Avengers: Doomsday final trailer, Loki, The Marvels, Ant-Man and the Wasp: Quantumania and Thunderbolts*; the Thunderbolts* poster; comic covers from Marvel. All characters belong to their owners.

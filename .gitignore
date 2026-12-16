@@ -20,3 +20,6 @@ __pycache__/
 *.m4a
 *.mp3
 !Episode */EP*_9x16.mp4
+
+# handbook download bundle (rebuilt from the slides)
+Episode 17/handbook/*.zip
