@@ -358,17 +358,14 @@ def _slide(n):
         return page
     if n == 20:
         page, d = frame(n)
-        ph = still(f"{ROOT}/Doom/doom-raw.mp4", 135.6, w=420, max_h=746, gamma=1.03)
-        place(page, ph, (M, 150), r=26)
-        x = M + ph.width + 56; w = S - M - x
-        d.text((x, 176), "17 EPISODES  ·  17 DAYS", font=F(MONO, 20), fill=ACC, anchor="lm")
-        f = F(XB, 92); d.text((x, 214), "Thank", font=f, fill=INK); d.text((x, 314), "you.", font=f, fill=ACC)
-        y = rich(d, "For watching every episode of *Road to Doomsday* with me.", (x, 450), size=30, width=w, col=INK)
-        d.line([(x, y + 26), (S - M, y + 26)], fill=LINE, width=2)
-        d.text((x, y + 56), "Avengers: Doomsday", font=F(XB, 30), fill=INK)
-        d.text((x, y + 98), "In theaters December 18", font=F(SB, 28), fill=GREY)
-        pill(d, (x, y + 158), "NO SPOILERS, PLEASE", INK, (255, 255, 255), 18)
-        rich(d, "Save this and send it to your movie buddy.", (x, y + 222), size=26, width=w, col=GREY)
+        d.text((S // 2, 150), "17 EPISODES  ·  17 DAYS", font=F(MONO, 22), fill=ACC, anchor="mm")
+        f = F(XB, 110); tw = tl("Thank you.", f)
+        d.text(((S - tw) / 2, 176), "Thank ", font=f, fill=INK); d.text(((S - tw) / 2 + tl("Thank ", f), 176), "you.", font=f, fill=ACC)
+        y = rich(d, "For watching every episode of Road to Doomsday.", (M, 316), size=32, center=True, col=GREY)
+        im = still(TRAILER, 174.5, max_h=330, gamma=1.05)
+        yy = place(page, im, ((S - im.width) // 2, y + 24))
+        d.text((S // 2, yy + 40), "Avengers: Doomsday  ·  In theaters December 18", font=F(XB, 30), fill=INK, anchor="mm")
+        pill(d, (S // 2, yy + 72), "NO SPOILERS, PLEASE", INK, (255, 255, 255), 18, anchor="m")
         return page
 
 if __name__ == "__main__":
