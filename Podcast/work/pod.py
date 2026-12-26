@@ -41,11 +41,11 @@ LONG_BLOCKS = [
     ("", [(3.40, 25.00)]),
     ("WHO'S COMING BACK", [(100.25, 126.65), (134.66, 144.50), (161.50, 185.50), (993.40, 1005.15), (1028.75, 1043.60)]),
     ("THE RUSSOS SAID WHAT?", [(197.05, 221.70), (231.40, 247.30), (1055.40, 1078.50)]),
-    ("LOKI DESERVED BETTER", [(25.80, 54.65), (259.40, 274.45), (295.30, 308.80), (1144.50, 1176.00)]),
-    ("THE FANTASTIC FOUR PROBLEM", [(309.80, 312.10), (321.10, 351.70), (379.20, 393.45), (403.32, 423.05), (1201.30, 1223.80)]),
+    ("LOKI DESERVED BETTER", [(25.60, 54.65), (259.40, 274.45), (295.30, 308.80), (1144.50, 1176.00)]),
+    ("THE FANTASTIC FOUR PROBLEM", [(309.80, 312.10), (320.90, 351.70), (379.20, 393.45), (403.32, 423.05), (1201.30, 1223.80)]),
     ("OUR (VERY DUMB) THEORIES", [(439.60, 455.30), (461.20, 464.00), (468.85, 500.10), (551.00, 581.30)]),
     ("DOOM'S COLLECTION", [(581.30, 638.60), (501.80, 513.25), (836.60, 868.00), (900.90, 916.30), (938.20, 957.70),
-                           (963.78, 969.45), (978.55, 990.00), (1176.70, 1199.00)]),
+                           (963.78, 969.45), (978.55, 989.55), (1176.70, 1199.00)]),
     ("THE OFF-SCREEN SAGA", [(682.10, 733.00), (750.65, 836.00)]),
     ("THAT ENDING", [(1241.70, 1263.80), (1303.95, 1326.99)]),
 ]
@@ -588,12 +588,12 @@ def stage_long():
     def fit(t, d):   # keep an overlay inside its block and return final-timeline start
         e = next(x for x in ends if x > t + 0.01); return shift(t), min(d, e - t - 0.05)
     clips, last = [], -1
-    for t, kind, si, d, spd in place(name, CLIPS[name]):
+    for t, kind, si, d, spd in sorted(place(name, CLIPS[name])):
         T, d = fit(t, d)
         if T < last + 0.4 or d < 0.6: continue
         clips.append((round(T * FPS) / FPS, kind, si, d, spd)); last = T + d
     pics = []
-    for t, kind, d in place(name, PICS_LONG):
+    for t, kind, d in sorted(place(name, PICS_LONG)):
         T, d = fit(t, d)
         if d >= 1.5: pics.append((T, kind, d))
     # base picture: talk blocks with chapter cards between them, dipping through black
