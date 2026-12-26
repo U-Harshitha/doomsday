@@ -39,14 +39,14 @@ def snap(t): return round(t * FPS) / FPS
 # long form (max ~15 min): regrouped so each topic sits in one block, a chapter card between blocks
 LONG_BLOCKS = [
     ("", [(3.40, 25.00)]),
-    ("WHO'S COMING BACK", [(100.25, 144.50), (161.50, 195.45), (993.40, 1043.60)]),
+    ("WHO'S COMING BACK", [(100.25, 126.65), (134.66, 144.50), (161.50, 185.50), (993.40, 1005.15), (1028.75, 1043.60)]),
     ("THE RUSSOS SAID WHAT?", [(197.05, 221.70), (231.40, 247.30), (1055.40, 1078.50)]),
-    ("LOKI DESERVED BETTER", [(25.80, 73.20), (83.80, 98.00), (259.40, 274.45), (295.30, 308.80), (1144.50, 1176.00)]),
-    ("THE FANTASTIC FOUR PROBLEM", [(309.80, 351.70), (379.20, 423.05), (1201.30, 1241.00)]),
-    ("OUR (VERY DUMB) THEORIES", [(439.60, 455.30), (461.20, 464.00), (468.85, 500.10), (548.30, 581.30)]),
-    ("DOOM'S COLLECTION", [(581.30, 638.60), (501.80, 513.25), (836.60, 868.00), (890.10, 916.30), (938.20, 957.70),
-                           (963.78, 990.00), (1176.70, 1199.00)]),
-    ("THE OFF-SCREEN SAGA", [(682.10, 733.00), (733.10, 836.00)]),
+    ("LOKI DESERVED BETTER", [(25.80, 54.65), (259.40, 274.45), (295.30, 308.80), (1144.50, 1176.00)]),
+    ("THE FANTASTIC FOUR PROBLEM", [(309.80, 312.10), (321.10, 351.70), (379.20, 393.45), (403.32, 423.05), (1201.30, 1223.80)]),
+    ("OUR (VERY DUMB) THEORIES", [(439.60, 455.30), (461.20, 464.00), (468.85, 500.10), (551.00, 581.30)]),
+    ("DOOM'S COLLECTION", [(581.30, 638.60), (501.80, 513.25), (836.60, 868.00), (900.90, 916.30), (938.20, 957.70),
+                           (963.78, 969.45), (978.55, 990.00), (1176.70, 1199.00)]),
+    ("THE OFF-SCREEN SAGA", [(682.10, 733.00), (750.65, 836.00)]),
     ("THAT ENDING", [(1241.70, 1263.80), (1303.95, 1326.99)]),
 ]
 LONG = [r for _, rs in LONG_BLOCKS for r in rs]
@@ -250,6 +250,13 @@ SRCV = {   # kind -> (path, tag)
     "wandacomic": (f"{COMICS}/Scarlet_Witch_Vol_3_1.jpg", "SCARLET WITCH #1 (2023)"),
     "swcomic": (f"{COMICS}/Secret_Wars_Vol_1_1.jpg", "SECRET WARS #1 (2015)"),
     "swcomic8": (f"{COMICS}/Secret_Wars_Vol_1_8.jpg", "SECRET WARS #8 (2015)"),
+    "avcomic5": (f"{COMICS}/Avengers_Vol_5_1.jpg", "AVENGERS #1 (2012) — HICKMAN"),
+    "avcomic44": (f"{COMICS}/Avengers_Vol_5_44.jpg", "AVENGERS #44 (2015) — TIME RUNS OUT"),
+    "ff5": (f"{COMICS}/Fantastic_Four_Vol_1_5.jpg", "FANTASTIC FOUR #5 (1962) — DOOM'S DEBUT"),
+    "incursion": (f"{COMICS}/New_Avengers_Vol_3_1.jpg", "NEW AVENGERS #1 (2013) — INCURSIONS"),
+    "infinity": (f"{COMICS}/Infinity_Vol_1_1.jpg", "INFINITY #1 (2013)"),
+    "bookdoom2": (f"{COMICS}/Books_of_Doom_Vol_1_2.jpg", "BOOKS OF DOOM #2 (2006)"),
+    "strange": (f"{COMICS}/Doctor_Strange_Vol_4_1.jpg", "DOCTOR STRANGE #1 (2015)"),
     "avcomic": (f"{COMICS}/Avengers_Vol_1_1.jpg", "THE AVENGERS #1 (1963) — STAN LEE & JACK KIRBY"),
     "dying": (f"{HV}/dying.mp4", "LOKI — S2 FINALE (2023)"), "council": (f"{HV}/council.mp4", "QUANTUMANIA — MID-CREDITS SCENE (2023)"),
     "ffcomic": (f"{COMICS}/Fantastic_Four_Vol_1_5.jpg", "FANTASTIC FOUR #5 (1962)"),
@@ -272,7 +279,7 @@ CLIPS = {
         ("Go for the head", 755, "tr", 95.12, 1.6, 0.7), ("Rune King", 790, "tr", 134.00, 1.3, 0.6),
         ("if Secret Wars", 802, "swcomic", 0, 2.4, 1), ("How did Doom kill", 1148, "godbreak", 1.0, 2.6, 1),
         ("you know how they introduced", 1180, "tr", 83.85, 2.0, 1), ("wisp of smoke", 1312, "tr", 135.90, 1.4, 0.6)],
- "long": [("Recapping people", 25, "tr", 158.00, 3.0, 1), ("the Loki season", 25, "sacred", 0.0, 2.5, 1),
+ "long": [("Recapping people", 25, "tr", 158.00, 3.0, 1), ("Everyone", 105, "tr", 154.30, 6.0, 1), ("the Loki season", 25, "sacred", 0.0, 2.5, 1),
         ("for him to be", 30, "loki_hands", 0.0, 2.4, 1), ("magic working in", 44, "tva", 0.0, 1.8, 0.6),
         ("Because Doom", 48, "tr", 83.85, 2.0, 1), ("Become god of trees", 83, "dying", 0.0, 2.0, 0.6),
         ("The world heart", 95, "loom", 0.0, 2.5, 1), ("I remember the black", 259, "tr", 135.95, 1.4, 0.6),
@@ -294,9 +301,13 @@ CLIPS = {
         ("where the Peggy", 1241, "tr", 70.00, 3.0, 1), ("wisp of smoke", 1312, "tr", 135.95, 1.4, 0.6)],
 }
 # long form: picture cards that slide in on the right (phrase, after, kind, seconds)
-PICS_LONG = [("Everyone", 105, "cast", 4.0), ("why didn't they show", 120, "doomcomic", 4.5), ("Invisible girl", 300, "ffcomic", 4.0),
-             ("Wanda was the", 505, "wandacomic", 4.0), ("I blame sentry", 610, "sentry", 4.5), ("tell each other secrets", 945, "swcomic", 4.5),
-             ("with beyonders power", 1033, "swcomic8", 4.0), ("Stanley would have", 1074, "avcomic", 4.0)]
+PICS_LONG = [("I see Ant Man", 113, "cast", 4.5), ("Doom Story actually has", 121, "doomcomic", 4.0), ("Stark Supreme", 182, "avcomic5", 3.0),
+             ("Sustorm is 99", 320, "ffcomic", 4.0), ("in Doom's court", 400, "ff5", 4.0),
+             ("Wanda was the", 505, "wandacomic", 4.0), ("if you destroy Earth", 566, "incursion", 4.0), ("I blame sentry", 610, "sentry", 4.5),
+             ("Thanos had respect", 1146, "infinity", 4.0), ("Vision is also", 900, "avcomic44", 4.0),
+             ("tell each other secrets", 945, "swcomic", 4.5), ("He's a fascist dictator", 1186, "bookdoom2", 4.0),
+             ("with beyonders power", 1033, "swcomic8", 4.0), ("Stanley would have", 1074, "avcomic", 4.0),
+             ("Multiverse of Madness was", 1255, "strange", 4.0)]
 # long form: chapter titles (phrase, after, title)
 CHAPTERS = [("And also, how the hell", 44, "THE TVA & THE BIFROST"), ("The heart of the multiverse", 98, "WHO'S BACK FOR SECRET WARS"),
             ("See is MCU", 161, "TONY'S LEGACY"), ("We have to address", 196, "MADE FOR 10-YEAR-OLDS?"),
