@@ -36,8 +36,21 @@ def snap(t): return round(t * FPS) / FPS
 # ---------------- 1. what to keep (source seconds of the take) ----------------
 # long form: everything except the first "Hello", the repeated "if he had the pin particles", a muddled aside,
 # the witch tangent and the closing "see you in part 2"; pauses over 0.6 s are tightened
-LONG = [(3.40, 155.30), (161.50, 455.30), (461.20, 464.00), (468.90, 675.00), (682.10, 957.70), (963.70, 1279.05),
-        (1303.95, 1327.30)]
+# long form (max ~15 min): regrouped so each topic sits in one block, a chapter card between blocks
+LONG_BLOCKS = [
+    ("", [(3.40, 25.00)]),
+    ("WHO'S COMING BACK", [(100.25, 144.50), (161.50, 195.45), (993.40, 1043.60)]),
+    ("THE RUSSOS SAID WHAT?", [(197.05, 221.70), (231.40, 247.30), (1055.40, 1078.50)]),
+    ("LOKI DESERVED BETTER", [(25.80, 73.20), (83.80, 98.00), (259.40, 274.45), (295.30, 308.80), (1144.50, 1176.00)]),
+    ("THE FANTASTIC FOUR PROBLEM", [(309.80, 351.70), (379.20, 423.05), (1201.30, 1241.00)]),
+    ("OUR (VERY DUMB) THEORIES", [(439.60, 455.30), (461.20, 464.00), (468.85, 500.10), (548.30, 581.30)]),
+    ("DOOM'S COLLECTION", [(581.30, 638.60), (501.80, 513.25), (836.60, 868.00), (890.10, 916.30), (938.20, 957.70),
+                           (963.78, 990.00), (1176.70, 1199.00)]),
+    ("THE OFF-SCREEN SAGA", [(682.10, 733.00), (733.10, 836.00)]),
+    ("THAT ENDING", [(1241.70, 1263.80), (1303.95, 1326.99)]),
+]
+LONG = [r for _, rs in LONG_BLOCKS for r in rs]
+CARD = 1.6   # seconds of chapter card between blocks
 # Reels: the funniest, clearest runs, in story order
 P1 = [(18.30, 25.00),                       # It ruined my Christmas. It ruined me making a series about Doomsday.
       (3.95, 7.22),                         # We're here to bitch about Doomsday. We are allowed to say bitch.
@@ -68,7 +81,7 @@ P2 = [(551.00, 572.90), (579.55, 586.60),   # the mirror theory ... Guardians of
       (1144.50, 1162.82),                   # I like Thanos; how did Doom kill Loki? Off-screen
       (1181.50, 1198.58),                   # "our friend from MIT second year" ... dumbest heroes
       (1311.25, 1327.30)]                   # just a wisp of smoke ... This is our rant about Doomsday.
-OUTS = {"long": (LONG, 0.45, 0.10, 0.18), "p1": (P1, 0.32, 0.08, 0.13), "p2": (P2, 0.32, 0.08, 0.13)}
+OUTS = {"long": (LONG, 0.38, 0.10, 0.16), "p1": (P1, 0.32, 0.08, 0.13), "p2": (P2, 0.32, 0.08, 0.13)}
 
 _EN = None
 def energy():
@@ -114,12 +127,20 @@ def cuts(name):
     return json.load(open(f"tmp/cuts_{name}.json"))
 
 def out_time(name, t, lead=0.0):
-    """source second -> output second (the next kept moment if t was cut)"""
+    """source second -> output second (the next kept moment, in source order, if t was cut)"""
     best = None
     for a, b, o in cuts(name):
         if a - 0.02 <= t <= b: return lead + o + (t - a)
-        if a > t and best is None: best = lead + o
-    return best if best is not None else lead + sum(b - a for a, b, _ in cuts(name))
+        if a > t and (best is None or a < best[0]): best = (a, o)
+    return lead + (best[1] if best else sum(b - a for a, b, _ in cuts(name)))
+
+def block_starts():
+    """output (spine) second where each long-form block begins"""
+    return [out_time("long", rs[0][0]) for _, rs in LONG_BLOCKS]
+
+def shift(t):
+    """spine second -> final long-form second (a chapter card is inserted before every block but the first)"""
+    return t + CARD * sum(1 for b in block_starts()[1:] if b <= t + 1e-3)
 
 def length(name): return sum(b - a for a, b, _ in cuts(name))
 
@@ -228,6 +249,9 @@ SRCV = {   # kind -> (path, tag)
     "doomcomic": (f"{COMICS}/Books_of_Doom_Vol_1_1.jpg", "BOOKS OF DOOM #1 (2005)"),
     "wandacomic": (f"{COMICS}/Scarlet_Witch_Vol_3_1.jpg", "SCARLET WITCH #1 (2023)"),
     "swcomic": (f"{COMICS}/Secret_Wars_Vol_1_1.jpg", "SECRET WARS #1 (2015)"),
+    "swcomic8": (f"{COMICS}/Secret_Wars_Vol_1_8.jpg", "SECRET WARS #8 (2015)"),
+    "avcomic": (f"{COMICS}/Avengers_Vol_1_1.jpg", "THE AVENGERS #1 (1963) — STAN LEE & JACK KIRBY"),
+    "dying": (f"{HV}/dying.mp4", "LOKI — S2 FINALE (2023)"), "council": (f"{HV}/council.mp4", "QUANTUMANIA — MID-CREDITS SCENE (2023)"),
     "ffcomic": (f"{COMICS}/Fantastic_Four_Vol_1_5.jpg", "FANTASTIC FOUR #5 (1962)"),
     "sentry": (f"{PICS}/Sentry_appears.png", "THUNDERBOLTS* (2025)"),
     "cast": (f"{PICS}/doomsday_cast_art.jpg", "AVENGERS: DOOMSDAY — CAST ART"),
@@ -250,21 +274,29 @@ CLIPS = {
         ("you know how they introduced", 1180, "tr", 83.85, 2.0, 1), ("wisp of smoke", 1312, "tr", 135.90, 1.4, 0.6)],
  "long": [("Recapping people", 25, "tr", 158.00, 3.0, 1), ("the Loki season", 25, "sacred", 0.0, 2.5, 1),
         ("for him to be", 30, "loki_hands", 0.0, 2.4, 1), ("magic working in", 44, "tva", 0.0, 1.8, 0.6),
-        ("Because Doom", 48, "tr", 83.85, 2.0, 1), ("tell us it was", 136, "tr", 138.25, 2.1, 1),
-        ("dragging Tony's", 161, "pack", 0.05, 1.9, 1), ("they made Loki's magic gold", 266, "godbreak", 1.0, 3.0, 1),
-        ("Steve lift", 295, "packaou", 8.2, 2.6, 1), ("Reed Richards is", 330, "tr", 43.30, 2.0, 1),
-        ("jealous that his wife", 386, "tr", 138.25, 2.1, 1), ("make the earth small", 440, "marvtear", 9.0, 2.2, 1),
-        ("why did Ant", 470, "heist", 0.0, 1.9, 0.6), ("universes were colliding", 548, "born", 0.0, 1.9, 0.8),
-        ("Go Shang", 630, "tr", 151.00, 2.0, 1), ("The offscreen saga", 680, "tr", 83.85, 2.0, 1),
+        ("Because Doom", 48, "tr", 83.85, 2.0, 1), ("Become god of trees", 83, "dying", 0.0, 2.0, 0.6),
+        ("The world heart", 95, "loom", 0.0, 2.5, 1), ("I remember the black", 259, "tr", 135.95, 1.4, 0.6),
+        ("they made Loki's magic gold", 266, "godbreak", 1.0, 3.0, 1), ("Steve lift", 295, "packaou", 8.2, 2.6, 1),
+        ("How did Doom kill", 1148, "sacred", 0.0, 2.5, 1),
+        ("tell us it was", 136, "tr", 138.25, 2.1, 1), ("dragging Tony's", 161, "pack", 0.05, 1.9, 1),
+        ("So Stark will find Captain", 990, "tr", 129.10, 1.4, 1), ("a lot of possibilities", 1019, "tr", 158.00, 3.0, 1),
+        ("Which doom took", 1036, "council", 0.0, 2.0, 1),
+        ("Reed Richards is", 330, "tr", 43.30, 2.0, 1), ("on a dinosaur", 342, "tr", 160.50, 1.0, 1),
+        ("couldn't room just", 379, "tr", 138.25, 2.1, 1), ("Then he puts on the mask", 1218, "tr", 98.93, 1.0, 0.5),
+        ("make the earth small", 440, "marvtear", 9.0, 2.2, 1), ("why did Ant", 470, "heist", 0.0, 1.9, 0.6),
+        ("universes were colliding", 548, "born", 0.0, 1.9, 0.8), ("Mars is colliding", 560, "marvtear", 5.9, 1.6, 1),
+        ("Go Shang", 630, "tr", 151.00, 2.0, 1), ("enough power without Odin", 838, "tr", 95.12, 1.6, 0.7),
+        ("He only uses the shadows", 864, "tr", 135.95, 1.4, 0.6), ("He will sit in throne", 978, "tr", 83.85, 2.0, 1),
+        ("you know how they introduced", 1180, "tr", 138.25, 2.1, 1), ("When universes are destroyed", 965, "council", 0.0, 2.0, 1),
+        ("The offscreen saga", 680, "tr", 98.93, 1.0, 0.5), ("Steve Rogers is Matt", 690, "tr", 129.10, 1.4, 1),
         ("then Thor dies", 749, "tr", 110.20, 1.9, 1), ("Go for the head", 755, "tr", 95.12, 1.6, 0.7),
-        ("Rune King", 790, "tr", 134.00, 1.3, 0.6), ("So Stark will find Captain", 990, "tr", 129.10, 1.4, 1),
-        ("a lot of possibilities", 1019, "tr", 158.00, 3.0, 1), ("How did Doom kill", 1148, "godbreak", 1.0, 3.0, 1),
-        ("you know how they introduced", 1180, "tr", 83.85, 2.0, 1), ("where the Peggy", 1241, "tr", 70.00, 3.0, 1),
-        ("wisp of smoke", 1312, "tr", 135.90, 1.4, 0.6)],
+        ("Rune King", 790, "tr", 134.00, 1.3, 0.6), ("Fantastic Four comes", 829, "tr", 153.60, 1.6, 1),
+        ("where the Peggy", 1241, "tr", 70.00, 3.0, 1), ("wisp of smoke", 1312, "tr", 135.95, 1.4, 0.6)],
 }
 # long form: picture cards that slide in on the right (phrase, after, kind, seconds)
 PICS_LONG = [("Everyone", 105, "cast", 4.0), ("why didn't they show", 120, "doomcomic", 4.5), ("Invisible girl", 300, "ffcomic", 4.0),
-             ("Wanda was the", 505, "wandacomic", 4.0), ("I blame sentry", 610, "sentry", 4.5), ("if Secret Wars", 802, "swcomic", 4.5)]
+             ("Wanda was the", 505, "wandacomic", 4.0), ("I blame sentry", 610, "sentry", 4.5), ("tell each other secrets", 945, "swcomic", 4.5),
+             ("with beyonders power", 1033, "swcomic8", 4.0), ("Stanley would have", 1074, "avcomic", 4.0)]
 # long form: chapter titles (phrase, after, title)
 CHAPTERS = [("And also, how the hell", 44, "THE TVA & THE BIFROST"), ("The heart of the multiverse", 98, "WHO'S BACK FOR SECRET WARS"),
             ("See is MCU", 161, "TONY'S LEGACY"), ("We have to address", 196, "MADE FOR 10-YEAR-OLDS?"),
@@ -539,53 +571,93 @@ def stage_reel(name):
 
 # ---------------- 9. long form (1920x1080) ----------------
 def stage_long():
-    name = "long"; total = length(name); os.makedirs("tmp/panels", exist_ok=True)
-    clips = place(name, CLIPS[name]); pics = place(name, PICS_LONG); chaps = place(name, CHAPTERS)
-    inputs, graph, cur = ["-i", f"tmp/spine_{name}_v.mp4"], [], "[0:v]"
-    for i, (t, kind, si, d, sp) in enumerate(clips):
-        p = f"tmp/panels/long_{i:02d}.mp4"
-        render_panel(p, kind, si, d, sp, 1920, 1080, 520 if kind != "tr" else 540, 1920 if kind in ("tr", "pack", "packaou") else 1600,
-                     1080 if kind in ("tr", "pack", "packaou") else 880)
-        inputs += ["-itsoffset", f"{t:.3f}", "-i", p]
-        graph.append(f"{cur}[{len(inputs) // 2 - 1 if False else i + 1}:v]overlay=0:0:eof_action=pass:enable='between(t,{t:.3f},{t + d - 0.001:.3f})'[v{i}]")
-        cur = f"[v{i}]"
-    n_in = len(clips) + 1
+    name = "long"; os.makedirs("tmp/panels", exist_ok=True)
+    sp_len = length(name); B = block_starts(); nb = len(B); total = sp_len + CARD * (nb - 1)
+    ends = B[1:] + [sp_len]
+    def fit(t, d):   # keep an overlay inside its block and return final-timeline start
+        e = next(x for x in ends if x > t + 0.01); return shift(t), min(d, e - t - 0.05)
+    clips, last = [], -1
+    for t, kind, si, d, spd in place(name, CLIPS[name]):
+        T, d = fit(t, d)
+        if T < last + 0.4 or d < 0.6: continue
+        clips.append((round(T * FPS) / FPS, kind, si, d, spd)); last = T + d
+    pics = []
+    for t, kind, d in place(name, PICS_LONG):
+        T, d = fit(t, d)
+        if d >= 1.5: pics.append((T, kind, d))
+    # base picture: talk blocks with chapter cards between them, dipping through black
+    bgp = "tmp/panels/card_bg.png"; grid_bg(1920, 1080).save(bgp)
+    inputs = ["-i", f"tmp/spine_{name}_v.mp4", "-loop", "1", "-framerate", str(FPS), "-t", f"{CARD}", "-i", bgp]
+    F_ = 0.25
+    g = [f"[0:v]split={nb}" + "".join(f"[s{i}]" for i in range(nb)), f"[1:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d={F_},fade=t=out:st={CARD - F_}:d={F_},split={nb - 1}" + "".join(f"[k{i}]" for i in range(1, nb))]
+    seq = []
+    for i in range(nb):
+        ln = ends[i] - B[i]
+        f = f"[s{i}]trim=start={B[i]:.4f}:end={ends[i]:.4f},setpts=PTS-STARTPTS"
+        if i > 0: f += f",fade=t=in:st=0:d={F_}"
+        if i < nb - 1: f += f",fade=t=out:st={ln - F_:.4f}:d={F_}"
+        g.append(f + f"[b{i}]")
+        if i > 0: seq.append(f"[k{i}]")
+        seq.append(f"[b{i}]")
+    g.append("".join(seq) + f"concat=n={len(seq)}:v=1:a=0[base]")
+    cur, n_in = "[base]", 2
+    for i, (t, kind, si, d, spd) in enumerate(clips):
+        pth = f"tmp/panels/long_{i:02d}.mp4"
+        big = kind in ("tr", "pack", "packaou")
+        render_panel(pth, kind, si, d, spd, 1920, 1080, 540 if big else 520, 1920 if big else 1600, 1080 if big else 880)
+        inputs += ["-itsoffset", f"{t:.3f}", "-i", pth]
+        g.append(f"[{n_in}:v]format=yuva420p,fade=t=in:st={t:.3f}:d=0.2:alpha=1,fade=t=out:st={t + d - 0.2:.3f}:d=0.2:alpha=1[c{i}]")
+        g.append(f"{cur}[c{i}]overlay=0:0:eof_action=pass:enable='between(t,{t:.3f},{t + d - 0.001:.3f})'[v{i}]")
+        cur = f"[v{i}]"; n_in += 1
     for j, (t, kind, d) in enumerate(pics):
         cp = f"tmp/panels/card_{j:02d}.png"; card = pic_card(kind); card.save(cp)
         X, Y = 1920 - card.width - 30, 70
         inputs += ["-i", cp]
-        graph.append(f"{cur}[{n_in}:v]overlay=x='if(lt(t,{t:.3f}),W,{X}+(W-{X})*pow(max(0,1-(t-{t:.3f})/0.35),3))':y={Y}:"
-                     f"enable='between(t,{t:.3f},{t + d:.3f})':eval=frame[p{j}]")
+        g.append(f"{cur}[{n_in}:v]overlay=x='if(lt(t,{t:.3f}),W,{X}+(W-{X})*pow(max(0,1-(t-{t:.3f})/0.35),3))':y={Y}:"
+                 f"enable='between(t,{t:.3f},{t + d:.3f})':eval=frame[p{j}]")
         cur = f"[p{j}]"; n_in += 1
-    ass = "tmp/long.ass"; graph.append(f"{cur}subtitles='{ass}':fontsdir='fonts'[out]")
-    E = [f"Dialogue: 5,{ts(0)},{ts(total)},Bug,,0,0,0,,{{\\pos(44,40)\\alpha&H30&}}DOOMSDAY RANT",
-         f"Dialogue: 6,{ts(0.2)},{ts(6.2)},Title,,0,0,0,,{{\\an5\\move(960,60,960,180,0,350)\\fad(200,250)}}WE NEED TO TALK",
+    ass = "tmp/long.ass"; g.append(f"{cur}subtitles='{ass}':fontsdir='fonts'[out]")
+    E = [f"Dialogue: 6,{ts(0.2)},{ts(6.2)},Title,,0,0,0,,{{\\an5\\move(960,60,960,180,0,350)\\fad(200,250)}}WE NEED TO TALK",
          f"Dialogue: 6,{ts(0.45)},{ts(6.2)},Title,,0,0,0,,{{\\an5\\move(960,200,960,330,0,350)\\fad(200,250)\\c{ac(GOLD)}&}}ABOUT DOOMSDAY",
          f"Dialogue: 6,{ts(0.9)},{ts(6.2)},Red,,0,0,0,,{{\\an8\\pos(960,430)\\fad(150,250)}}SPOILER RANT · WATCH THE MOVIE FIRST"]
     sev = [(0.2, "hit", 0.25)]
-    for ci, (t, title) in enumerate(chaps):
-        E.append(f"Dialogue: 6,{ts(t)},{ts(t + 3.6)},Chap,,0,0,0,,{{\\an1\\move(-700,1010,60,1010,0,300)\\fad(0,250)}}{title}")
-        E.append(f"Dialogue: 6,{ts(t + 0.15)},{ts(t + 3.6)},Small,,0,0,0,,{{\\an1\\move(-700,900,64,900,0,300)\\fad(0,250)}}CHAPTER {ci + 1}")
-        sev.append((t, "whoosh", 0.10))
-    for t, *_ in clips: sev.append((max(0, t - 0.12), "whoosh", 0.10))
-    for t, *_ in pics: sev.append((t, "pop", 0.14))
-    t0 = out_time(name, at("This is our rant", 1320))
+    for i in range(nb):
+        t0 = shift(B[i]); t1 = shift(ends[i]) if i < nb - 1 else total
+        label = "DOOMSDAY RANT" + (f"  ·  CH {i} · {LONG_BLOCKS[i][0]}" if i else "")
+        E.append(f"Dialogue: 5,{ts(t0)},{ts(t1)},Bug,,0,0,0,,{{\\pos(44,40)\\alpha&H30&}}{label}")
+        if i:
+            c0 = t0 - CARD
+            E.append(f"Dialogue: 7,{ts(c0 + 0.15)},{ts(t0 - 0.1)},Small,,0,0,0,,{{\\an5\\pos(960,410)\\fad(150,200)}}CHAPTER {i}")
+            E.append(f"Dialogue: 7,{ts(c0 + 0.2)},{ts(t0 - 0.1)},Title,,0,0,0,,{{\\an5\\move(960,580,960,530,0,300)\\fad(150,200)}}{LONG_BLOCKS[i][0]}")
+            wl = 26 * len(LONG_BLOCKS[i][0]); E.append(f"Dialogue: 7,{ts(c0 + 0.35)},{ts(t0 - 0.1)},Chap,,0,0,0,,{{\\an5\\pos(960,640)\\fad(150,200)\\bord0\\shad0\\1c{ac(GOLD)}&\\p1}}m 0 0 l {wl} 0 {wl} 8 0 8{{\\p0}}")
+            sev += [(c0, "whoosh", 0.12), (c0 + 0.22, "hit", 0.16)]
+    for t, *_ in clips: sev.append((max(0, t - 0.12), "whoosh", 0.08))
+    for t, *_ in pics: sev.append((t, "pop", 0.12))
+    t0 = shift(out_time(name, at("This is our rant", 1320)))
     E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Title,,0,0,0,,{{\\an5\\pos(960,470)\\fad(200,0)}}THAT'S OUR RANT")
     E.append(f"Dialogue: 8,{ts(t0 + 0.3)},{ts(total)},Chap,,0,0,0,,{{\\an5\\pos(960,640)\\fad(200,0)\\c{ac(GOLD)}&}}TELL US YOUR TAKE IN THE COMMENTS")
     open(ass, "w", encoding="utf-8").write(ass_head(1920, 1080) + "\n".join(E) + "\n")
-    open("tmp/graph_long.txt", "w").write(";".join(graph))
-    mix(name, total, sev, bed_db=None)
+    open("tmp/graph_long.txt", "w").write(";".join(g))
+    # voice: the cut talk with short fades at block edges and silence under each card
+    v = load_wav(f"tmp/spine_{name}.wav"); parts = []; fl = int(0.2 * SR)
+    for i in range(nb):
+        q = v[int(round(B[i] * SR)): int(round(ends[i] * SR))].copy()
+        if i > 0: q[:fl] *= np.linspace(0, 1, fl)
+        if i < nb - 1: q[-fl:] *= np.linspace(1, 0, fl)
+        if i > 0: parts.append(np.zeros(int(round(CARD * SR)), np.float32))
+        parts.append(q)
+    save_wav("tmp/spine_longx.wav", np.concatenate(parts))
+    mix("longx", total, sev, bed_db=None)
     out = "../Doomsday_Rant_Long_16x9.mp4"
-    ff(inputs + ["-i", "tmp/mix_long.wav", "-filter_complex_script", "tmp/graph_long.txt", "-map", "[out]", "-map", f"{n_in}:a",
+    ff(inputs + ["-i", "tmp/mix_longx.wav", "-filter_complex_script", "tmp/graph_long.txt", "-map", "[out]", "-map", f"{n_in}:a",
                  "-t", f"{total:.3f}", "-r", str(FPS), "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18",
                  "-pix_fmt", "yuv420p"] + SDR_TAGS + ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out])
-    # YouTube subtitles
     srt, Wd = [], out_words(name)
+    f = lambda t: f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000) % 1000:03d}"
     for i, ch in enumerate(chunks_of(Wd, 42)):
-        f = lambda t: f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000) % 1000:03d}"
-        srt.append(f"{i + 1}\n{f(ch[0]['s'])} --> {f(ch[-1]['e'] + 0.1)}\n{fix_text(' '.join(w['w'] for w in ch))}\n")
+        srt.append(f"{i + 1}\n{f(shift(ch[0]['s']))} --> {f(shift(ch[-1]['e']) + 0.1)}\n{fix_text(' '.join(w['w'] for w in ch))}\n")
     open("../Doomsday_Rant_Long_16x9.srt", "w", encoding="utf-8").write("\n".join(srt))
-    print(out, f"{total:.1f} s, {len(clips)} clips, {len(pics)} pictures, {len(chaps)} chapters")
+    print(out, f"{total:.1f} s, {len(clips)} clips, {len(pics)} pictures, {nb - 1} chapter cards")
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
