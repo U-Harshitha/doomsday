@@ -303,7 +303,7 @@ SRCV = {   # kind -> (path, tag)
     "ffcomic": (f"{COMICS}/Fantastic_Four_Vol_1_5.jpg", "FANTASTIC FOUR #5 (1962)"),
     "sentry": (f"{PICS}/Sentry_appears.png", "THUNDERBOLTS* (2025)"),
     "cast": (f"{PICS}/doomsday_cast_art.jpg", "AVENGERS: DOOMSDAY — CAST ART"),
-    "postcredit": ("tmp/yt/postcredit.webm", "AVENGERS: DOOMSDAY — POST-CREDIT SCENE (FILMED IN CINEMA)"),
+    "postcredit": ("tmp/yt/postcredit.webm", "DOOMSDAY POST-CREDIT (FILMED IN CINEMA)"),
 }
 # (phrase it starts on, search-from second, kind, source in-point, seconds on screen, playback speed)
 CLIPS = {
@@ -372,8 +372,7 @@ STICK = {
         ("why did Ant -Man have to die", 474, "RIP ANT-MAN?", 1.4), ("Go for the neck", 763, "GO FOR THE NECK, THOR", 1.8),
         ("Thor is Pokemon", 778, "THOR = POKÉMON", 1.5), ("I'll just not watch", 803, "NOT WATCHING", 1.4),
         ("my childhood died", 833, "MY CHILDHOOD DIED", 1.8), ("Offscreen. Claws", 1151, "KILLED OFF-SCREEN", 1.6),
-        ("green versus green", 1172, "GREEN VS GREEN", 1.5), ("from MIT second year", 1184, "MIT, SECOND YEAR", 1.6),
-        ("biggest prank", 1314, "BIGGEST PRANK", 1.5), ("he just doesn't die", 693, "HE JUST DOESN'T DIE", 1.6),
+        ("he just doesn't die", 693, "HE JUST DOESN'T DIE", 1.6),
         ("on a dinosaur", 344, "RED HULK. ON A DINOSAUR.", 1.8), ("worst post credit", 346, "WORST POST-CREDIT EVER", 1.6)]
 }
 HOOK = {"p1": ("MADE FOR", "10-YEAR-OLDS?!"), "p2": ("PART 2", "GO FOR THE NECK")}
