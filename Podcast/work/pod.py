@@ -52,25 +52,23 @@ LONG_BLOCKS = [
 LONG = [r for _, rs in LONG_BLOCKS for r in rs]
 CARD = 1.6   # seconds of chapter card between blocks
 # Reels: the funniest, clearest runs, in story order
-P1 = [(18.30, 25.00),                       # It ruined my Christmas. It ruined me making a series about Doomsday.
-      (3.95, 7.22),                         # We're here to bitch about Doomsday. We are allowed to say bitch.
-      (13.70, 17.56),                       # We don't hate it. We just don't find it worth anything.
-      (25.80, 44.22),                       # rewatched Loki for him to be Groot ... That was sad.
-      (44.85, 52.74),                       # how was magic working in the TVA? Because Doom.
-      (103.33, 112.30),                     # You know who else is returning in Secret Wars? Everyone. Thanos. Nat. Why did we cry?
-      (136.95, 138.40),                     # And why did you tell us it was RDJ?
-      (161.55, 185.60),                     # Tony's legacy ... Stark Supreme is a bitch
-      (197.05, 221.70),                     # the "made for 10 year olds" part ... 4,000 rupees for one ticket
-      (294.65, 304.75),                     # why can't Steve lift Mjolnir? holo holo
-      (309.85, 311.98),                     # What else is stupid in this movie?
-      (321.10, 340.08),                     # Sue Storm is 99% of the Fantastic Four; Reed is the dumbest
-      (341.00, 351.80),                     # Red Hulk on a dinosaur, worst post-credit ever
-      (439.85, 454.38),                     # dumb theory: shrink the Earths with Pym particles
-      (468.85, 476.62),                     # give the particles to Johnny ... why did Ant-Man have to die
-      (501.80, 512.75),                     # Wanda was the hardest to subdue
-      (539.55, 544.94),                     # We shift to anime. Only Oda has my respect anymore.
-      (551.00, 552.86),                     # We have a mirror theory, guys.  (Part 2 opens on this same clip)
-      (1326.95, 1328.60)]                   # See you in part 2.
+P1 = [(331.25, 333.75), (324.95, 326.10),   # HOOK (fast, full sentences): Reed is the dumbest ... The three are useless.
+      (616.28, 617.85), (631.28, 632.95),     #   I blame Sentry ... Go Shang-Chi. Shang-Chi is goated.
+      (111.45, 112.40), (240.50, 242.14),     #   Why did we cry? ... This is the director's cut.
+      (3.30, 3.95), (8.10, 10.00),            # Hello. We're here to hate about Doomsday.
+      (18.30, 24.98),                         # It ruined my Christmas. It ruined me making a series about Doomsday.
+      (197.05, 199.98), (200.56, 221.62),     # the Russos: 10-year-olds ("the fuck" cut out), 50 movies, the ticket
+      (231.35, 247.30),                       # let a 10-year-old direct it ... director's cut ... we don't deserve it
+      (259.40, 267.40),                       # the black cloud ... people died
+      (548.25, 585.40),                       # Earth into Earth: the mirror theory ... where are they? They are collected.
+      (25.60, 44.40), (268.00, 274.50),       # Loki = Pillama Raju; his magic went gold so Doom's could be green
+      (309.80, 312.10), (320.90, 340.40),     # what else is stupid: Sue Storm is 99 %, Reed is the dumbest
+      (616.28, 639.70),                       # I blame Sentry ... Shang-Chi is goated ... where are those rings?
+      (100.25, 112.40),                       # who's coming back
+      (175.08, 183.58),                       # the Stark Solutions guy
+      (1326.95, 1328.60)]                     # See you in part 2.
+P1_HOOK = 6                                   # the first 6 ranges are the hook
+SWEAR_JOINS = {"p1": [(199.98, 200.56)]}      # (end of the piece before, start of the piece after) a removed swear
 P2 = [(551.00, 572.90), (579.55, 586.60),   # the mirror theory ... Guardians of the Galaxy? They are collected
       (616.30, 636.30),                     # I blame Sentry ... Shang-Chi is goated
       (724.30, 732.10),                     # let Claude write your script
@@ -102,8 +100,8 @@ def energy():
 def build_cuts(name):
     ranges, SIL, HEAD, TAIL = OUTS[name]
     db, hop, thr, _ = energy()
-    out = []
-    for a, b in ranges:
+    out, ks = [], []
+    for k, (a, b) in enumerate(ranges):
         i0, i1 = int(a / hop), int(b / hop)
         idx = np.where(db[i0:i1] > thr)[0]
         if not len(idx): continue
@@ -116,20 +114,32 @@ def build_cuts(name):
             if (p1 - p0) * hop < 0.06: continue                   # a click, not speech
             pa = max(a, a + p0 * hop - HEAD); pb = min(b, a + (p1 + 1) * hop + TAIL)
             pa, pb = snap(pa), snap(pb)
-            if out and pa - out[-1][1] < 0.05 and pa >= out[-1][0]: out[-1][1] = max(out[-1][1], pb)
-            elif pb - pa >= 2 / FPS: out.append([pa, pb])
+            if out and pa - out[-1][1] < 0.05 and pa >= out[-1][0]: out[-1][1] = max(out[-1][1], pb); ks[-1].append(k)
+            elif pb - pa >= 2 / FPS: out.append([pa, pb]); ks.append([k])
     t = 0
     for c in out: c.append(round(t, 4)); t += c[1] - c[0]
-    json.dump(out, open(f"tmp/cuts_{name}.json", "w"))
+    json.dump(out, open(f"tmp/cuts_{name}.json", "w")); json.dump(ks, open(f"tmp/cutsk_{name}.json", "w"))
     return out, t
 
 def cuts(name):
     return json.load(open(f"tmp/cuts_{name}.json"))
 
-def out_time(name, t, lead=0.0):
-    """source second -> output second (the next kept moment, in source order, if t was cut)"""
+def out_time(name, t, lead=0.0, rng=None, last=False):
+    """source second -> output second (the next kept moment, in source order, if t was cut).
+    rng: only pieces cut from that range of the cut list; last: the latest piece holding t (a hook can
+    repeat a line that the body plays again)"""
+    C = cuts(name)
+    if rng is not None:
+        K = json.load(open(f"tmp/cutsk_{name}.json")); C = [c for c, k in zip(C, K) if rng in k]
+        for a, b, o in C:
+            if a - 0.02 <= t <= b: return lead + o + (t - a)
+        nxt = [c for c in C if c[0] > t]
+        return lead + (nxt[0][2] if nxt else C[-1][2] + C[-1][1] - C[-1][0])
+    if last:
+        for a, b, o in reversed(C):
+            if a - 0.02 <= t <= b: return lead + o + (t - a)
     best = None
-    for a, b, o in cuts(name):
+    for a, b, o in C:
         if a - 0.02 <= t <= b: return lead + o + (t - a)
         if a > t and (best is None or a < best[0]): best = (a, o)
     return lead + (best[1] if best else sum(b - a for a, b, _ in cuts(name)))
@@ -162,9 +172,12 @@ def stage_spine(names):
         maps += ["-map", f"[v{k}]", "-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "fast", "-crf", "14",
                  "-pix_fmt", "yuv420p"] + SDR_TAGS + [f"tmp/spine_{name}_v.mp4"]
         f = int(0.005 * SR); ramp = np.linspace(0, 1, f, dtype=np.float32); parts = []
+        g2 = int(0.018 * SR); soft = np.linspace(0, 1, g2, dtype=np.float32); J = SWEAR_JOINS.get(name, [])
         for a, b, _ in C:
             q = x[int(round(a * SR)): int(round(b * SR))].copy()
             if len(q) > 2 * f: q[:f] *= ramp; q[-f:] *= ramp[::-1]
+            if any(abs(a - j) < 0.05 for _, j in J) and len(q) > 2 * g2: q[:g2] *= soft      # word after a removed swear
+            if any(abs(b - j) < 0.05 for j, _ in J) and len(q) > 2 * g2: q[-g2:] *= soft[::-1]
             parts.append(q)
         save_wav(f"tmp/spine_{name}.wav", np.concatenate(parts))
     open("tmp/sel_all.txt", "w").write(";".join(g))
@@ -246,10 +259,10 @@ def out_words(name):
     """transcript words of each kept range, retimed onto the output (a word whose timing fell in a removed pause
     snaps to the next kept moment, so no word is lost from the captions)"""
     out = []
-    for a, b in OUTS[name][0]:
+    for k, (a, b) in enumerate(OUTS[name][0]):
         for w in words():
             if a - 0.05 <= w["s"] and (w["s"] + w["e"]) / 2 <= b + 0.02:
-                s0 = out_time(name, max(a, w["s"])); e0 = out_time(name, min(b, w["e"]))
+                s0 = out_time(name, max(a, w["s"]), rng=k); e0 = out_time(name, min(b, w["e"]), rng=k)
                 if out and s0 < out[-1]["e"] - 0.3 and s0 < out[-1]["s"]: continue
                 out.append(dict(w=w["w"], s=round(s0, 3), e=round(max(e0, s0 + 0.08), 3)))
     return out
@@ -290,14 +303,15 @@ SRCV = {   # kind -> (path, tag)
 }
 # (phrase it starts on, search-from second, kind, source in-point, seconds on screen, playback speed)
 CLIPS = {
- "p1": [("Recapping people", 25, "tr", 158.00, 2.4, 1), ("the Loki season", 25, "sacred", 0.0, 2.5, 1),
-        ("for him to be", 30, "loki_hands", 0.0, 2.4, 1), ("magic working in", 44, "tva", 0.0, 1.8, 0.6),
-        ("Because Doom", 48, "tr", 83.85, 2.0, 1), ("Everyone", 105, "cast", 0, 2.2, 1),
-        ("why didn't they show", 120, "doomcomic", 0, 2.6, 1), ("tell us it was", 136, "tr", 138.25, 1.9, 1),
-        ("dragging Tony's", 161, "pack", 0.05, 1.9, 1), ("Steve lift", 295, "packaou", 8.2, 2.6, 1),
+ "p1": [("No, this movie was made", 205, "tr", 158.00, 2.4, 1), ("50 movies", 213, "avcomic", 0, 2.2, 1),
+        ("director's cut", 236, "tr", 83.85, 2.0, 1), ("I remember the black", 259, "tr", 135.95, 1.4, 0.6),
+        ("universes were colliding", 548, "born", 0.0, 1.9, 0.8), ("Mars is colliding", 560, "marvtear", 5.9, 1.6, 1),
+        ("if you destroy Earth", 566, "incursion", 0, 2.2, 1),
+        ("Recapping people", 25, "sacred", 0.0, 2.5, 1), ("for him to be", 30, "loki_hands", 0.0, 2.4, 1),
+        ("they made Loki's magic gold", 266, "godbreak", 1.0, 3.0, 1),
         ("Sustorm is", 318, "ffcomic", 0, 2.4, 1), ("Reed Richards is", 330, "tr", 43.30, 2.0, 1),
-        ("make the earth small", 440, "marvtear", 9.0, 2.2, 1), ("why did Ant", 470, "heist", 0.0, 1.9, 0.6),
-        ("Wanda was the", 505, "wandacomic", 0, 2.3, 1)],
+        ("I blame sentry", 615, "sentry", 0, 2.4, 1), ("Go Shang", 630, "tr", 151.00, 2.0, 1),
+        ("Everyone", 105, "tr", 154.30, 3.6, 1), ("not superior Tony", 175, "pack", 0.05, 1.9, 1)],
  "p2": [("universes were colliding", 548, "born", 0.0, 1.9, 0.8), ("Mars is colliding", 560, "marvtear", 5.9, 1.6, 1),
         ("I blame sentry", 610, "sentry", 0, 2.4, 1), ("Go Shang", 630, "tr", 151.00, 2.0, 1),
         ("The offscreen saga", 680, "tr", 138.25, 1.9, 1), ("then Thor dies", 749, "tr", 110.20, 1.9, 1),
@@ -344,13 +358,12 @@ CHAPTERS = [("And also, how the hell", 44, "THE TVA & THE BIFROST"), ("The heart
             ("No, Su was smart", 1200, "VICTOR & SUE"), ("I give up on this movie", 1240, "THAT ENDING")]
 # reels: punchline stickers (phrase, after, text, seconds)
 STICK = {
- "p1": [("We're here to", 3, "SPOILERS AHEAD", 1.6), ("If you don't know", 36, "LOKI = GROOT??", 1.6),
-        ("jammed the jammers", 50, "DOOM JAMMED THE JAMMERS", 1.6), ("Why did we cry", 110, "WHY DID WE CRY?!", 1.4),
-        ("Stark Supreme is", 183, "STARK SUPREME", 1.5), ("3 ,000 -4 ,000", 218, "₹4,000 A TICKET", 1.8),
-        ("holo holo", 303, "HOLO HOLO", 1.4), ("99 %", 318, "99% OF THE FANTASTIC FOUR", 2.0),
+ "p1": [("3 ,000 -4 ,000", 218, "₹4,000 A TICKET", 1.8),
+        ("we don't deserve it", 244, "WE DON'T DESERVE IT", 1.6), ("Earth should survive", 575, "EARTH ALWAYS SURVIVES", 1.6),
+        ("If you don't know", 36, "LOKI = PILLAMA RAJU", 1.8), ("99 %", 318, "99% OF THE FANTASTIC FOUR", 2.0),
         ("the dumbest person on the planet", 333, "DUMBEST MAN IN THE MULTIVERSE", 2.0),
-        ("on a dinosaur", 342, "RED HULK. ON A DINOSAUR.", 1.8), ("physics department", 450, "BIG BRAIN THEORY", 1.6),
-        ("Only Oda", 543, "ONLY ODA HAS MY RESPECT", 1.6)],
+        ("Why will he faint", 622, "SENTRY... FAINTED?", 1.6), ("Shang -Chi is goated", 631, "GOATED", 1.3),
+        ("Why did we cry", 110, "WHY DID WE CRY?!", 1.4), ("Stark solution guy", 177, "STARK SOLUTIONS?", 1.6)],
  "p2": [("Earth will survive", 570, "EARTH ALWAYS SURVIVES", 1.6), ("They are collected", 583, "EVERYONE'S COLLECTED", 1.5),
         ("Shang -Chi is goated", 631, "GOATED", 1.3), ("let Claude write", 725, "LET AI WRITE IT. PLEASE.", 1.8),
         ("Go for the neck", 763, "GO FOR THE NECK, THOR", 1.8), ("Thor is Pokemon", 778, "THOR = POKÉMON", 1.5),
@@ -358,7 +371,7 @@ STICK = {
         ("He dies, he's back", 903, "DIES. RETURNS. REPEAT.", 2.0), ("Offscreen. Claws", 1151, "KILLED OFF-SCREEN", 1.6),
         ("from MIT second year", 1184, "MIT, SECOND YEAR", 1.6), ("biggest prank", 1314, "BIGGEST PRANK", 1.5)],
 }
-HOOK = {"p1": ("DOOMSDAY RUINED", "OUR CHRISTMAS"), "p2": ("PART 2", "THE MIRROR THEORY")}
+HOOK = {"p1": ("MADE FOR", "10-YEAR-OLDS?!"), "p2": ("PART 2", "THE MIRROR THEORY")}
 
 def place(name, specs):
     """resolve (phrase, after, ...) specs to output times, keep only those the cut kept"""
@@ -366,7 +379,7 @@ def place(name, specs):
     for sp in specs:
         t = at(sp[0], sp[1])
         if not any(a - 0.05 <= t <= b for a, b, _ in cuts(name)): continue
-        res.append((round(out_time(name, t) * FPS) / FPS,) + tuple(sp[2:]))
+        res.append((round(out_time(name, t, last=True) * FPS) / FPS,) + tuple(sp[2:]))
     return res
 
 # ---------------- 5. drawing helpers ----------------
@@ -530,7 +543,8 @@ VOICE_EQ = ("highpass=f=80,afftdn=nf=-32:nr=5,equalizer=f=280:t=q:w=1.1:g=-2,equ
 def mix(name, total, events, bed_db=None):
     """voice + sfx (+ bed) -> tmp/mix_<name>.wav at -14 LUFS / -1.5 dBTP"""
     ff(["-i", f"tmp/spine_{name}.wav", "-af", VOICE_EQ, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", f"tmp/voice_{name}.wav"])
-    v = load_wav(f"tmp/voice_{name}.wav")[VOICE_LAG:]; n = int(round(total * SR))   # afftdn delays the voice ~30 ms; out = np.zeros(n, np.float32); out[:min(n, len(v))] = v[:n]
+    v = load_wav(f"tmp/voice_{name}.wav")[VOICE_LAG:]   # the afftdn denoiser delays the voice ~30 ms
+    n = int(round(total * SR)); out = np.zeros(n, np.float32); out[:min(n, len(v))] = v[:n]
     act = v[np.abs(v) > 0.02]; vr = np.sqrt((act ** 2).mean()) if len(act) else 0.1
     cache = {}
     for t, kind, lvl in events:
@@ -553,58 +567,194 @@ HER = "crop=800:711:230:296,scale=1080:960:flags=lanczos"   # top panel
 HIM = "crop=800:711:900:256,scale=1080:960:flags=lanczos"   # bottom panel
 TWO = "crop=1215:1080:358:0,scale=1080:960:flags=lanczos"   # both, under a movie clip
 
+# solo close-ups (9:16 out of the 16:9 take) and the comic strips that fill the top in side-by-side shots
+HER_SOLO = "crop=608:1080:290:0,scale=1080:1920:flags=lanczos"
+HIM_SOLO = "crop=608:1080:900:0,scale=1080:1920:flags=lanczos"
+STRIPS = [  # (first source second of the content, covers) -> covers shown above a side-by-side shot
+    (0, ("doomcomic", "swcomic")), (197, ("avcomic", "avcomic5")), (259, ("doomcomic", "bookdoom2")),
+    (548, ("incursion", "swcomic")), (25, ("infinity", "swcomic8")), (268, ("infinity", "swcomic8")),
+    (309, ("ff5", "ffcomic")), (616, ("avcomic44", "incursion")), (100, ("swcomic", "swcomic8")), (175, ("avcomic5", "doomcomic"))]
+
+def speaker_of_words(name):
+    """output words with a speaker label from the voice pitch: H (higher voice, her), M (him), None"""
+    W = words(); f0 = json.load(open("tmp/word_f0.json")); lab = {id(w): (None if p is None else ("H" if p > 185 else "M")) for w, p in zip(W, f0)}
+    out = []
+    for k, (a, b) in enumerate(OUTS[name][0]):
+        for w in W:
+            if a - 0.05 <= w["s"] and (w["s"] + w["e"]) / 2 <= b + 0.02:
+                out.append(dict(w=w["w"], s=out_time(name, max(a, w["s"]), rng=k), e=out_time(name, min(b, w["e"]), rng=k), who=lab[id(w)], k=k))
+    return out
+
+def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
+    """timeline of layouts: H / M (one person talking: close-up), STACK or SIDE (conversation, alternating),
+    C (a movie clip or comic on top, both of them below)"""
+    Wd = speaker_of_words(name); sent, cur = [], []
+    for i, w in enumerate(Wd):
+        cur.append(w)
+        nxt = Wd[i + 1] if i + 1 < len(Wd) else None
+        if w["w"][-1:] in ".?!" or nxt is None or nxt["s"] - w["e"] > 0.6 or nxt["k"] != w["k"]: sent.append(cur); cur = []
+    iv = []
+    for sn in sent:
+        L = [w["who"] for w in sn if w["who"]]; h, m = L.count("H"), L.count("M")
+        lab = "H" if h >= 2 and h >= 0.7 * len(L) else "M" if m >= 2 and m >= 0.7 * len(L) else "B"
+        iv.append([sn[0]["s"], sn[-1]["e"], lab])
+    # boundaries halfway between sentences, on frames
+    for i in range(len(iv) - 1):
+        mid = snap((iv[i][1] + iv[i + 1][0]) / 2); iv[i][1] = mid; iv[i + 1][0] = mid
+    iv[0][0] = 0.0; iv[-1][1] = total
+    def merge(v):
+        o = []
+        for a, b, l in v:
+            if o and o[-1][2] == l: o[-1][1] = b
+            else: o.append([a, b, l])
+        return o
+    iv = merge(iv)
+    for x in iv:
+        if x[2] in "HM" and x[1] - x[0] < 2.0: x[2] = "B"
+    iv = merge(iv)
+    for i in range(1, len(iv) - 1):   # a short "both" moment between two close-ups of the same person
+        if iv[i][2] == "B" and iv[i][1] - iv[i][0] < 1.2 and iv[i - 1][2] == iv[i + 1][2]: iv[i][2] = iv[i - 1][2]
+    iv = merge(iv)
+    # long conversation stretches: split at sentence boundaries roughly every 6 s, so the layout keeps changing
+    mids = sorted({x for sn in iv for x in (sn[0], sn[1])} | {snap((p_[-1]["e"] + q_[0]["s"]) / 2) for p_, q_ in zip(sent, sent[1:])}
+                  | {snap((u["e"] + v["s"]) / 2) for u, v in zip(Wd, Wd[1:]) if v["s"] - u["e"] >= 0.15})
+    out2 = []
+    for a, b, l in iv:
+        if l == "B" and b - a > 8:
+            cuts_ = []; t = a
+            while b - t > 8:
+                cand = [m_ for m_ in mids if t + 3.5 <= m_ <= t + 8.0 and b - m_ >= 3]
+                if not cand: cand = [snap((u["e"] + v["s"]) / 2) for u, v in zip(Wd, Wd[1:]) if t + 4.5 <= u["e"] <= t + 7.5 and b - u["e"] >= 3]
+                if not cand: break
+                t = min(cand, key=lambda m_: abs(m_ - (t + 6))); cuts_.append(t)
+            edges = [a] + cuts_ + [b]
+            out2 += [[edges[q], edges[q + 1], "B"] for q in range(len(edges) - 1)]
+        else: out2.append([a, b, l])
+    iv = out2
+    # hide a removed swear: change the shot exactly on the join
+    for t in force_cuts:
+        for x in list(iv):
+            if x[0] + 0.3 < t < x[1] - 0.3 or (abs(x[0] - t) < 0.05 and x is not iv[0]):
+                k = iv.index(x); a, b, l = x
+                after = [w["who"] for w in Wd if t <= w["s"] < t + 3 and w["who"]]
+                close = "H" if after.count("H") >= after.count("M") else "M"
+                iv[k:k + 1] = [[a, t, l], [t, b, "STACK" if l in ("H", "M") else close]]
+                break
+    # conversation shots alternate between stacked and side-by-side
+    n = 0
+    for x in iv:
+        if x[2] == "B": x[2] = "STACK" if n % 2 == 0 else "SIDE"; n += 1
+    for i in range(1, len(iv)):   # never the same two-person layout twice in a row
+        if iv[i][2] in ("STACK", "SIDE") and iv[i][2] == iv[i - 1][2]: iv[i][2] = "SIDE" if iv[i][2] == "STACK" else "STACK"
+    for x in iv:   # the hook titles sit on the seam: keep both faces clear of them
+        if x[0] < hook_lock and x[2] in "HM": pass
+    return iv
+
+def strip_png(name, j, covers, label):
+    """1080x960 comic strip: two covers side by side, slightly tilted, on the grid"""
+    im = grid_bg(1080, 960).convert("RGBA"); x = 40
+    for n, kind in enumerate(covers):
+        path, tag = SRCV[kind]; c = Image.open(path).convert("RGB")
+        sc = min(470 / c.width, 700 / c.height); c = c.resize((int(c.width * sc), int(c.height * sc)), Image.LANCZOS)
+        fr = Image.new("RGBA", (c.width + 16, c.height + 16), (242, 240, 235, 255)); fr.paste(c, (8, 8))
+        fr = fr.rotate(-3 if n == 0 else 3, expand=True, resample=Image.BICUBIC)
+        cx = 270 + n * 540; im.alpha_composite(fr, (cx - fr.width // 2, 470 - fr.height // 2 - 20))
+        tg = tag_img(tag, 20); im.alpha_composite(tg, (max(10, min(1070 - tg.width, cx - tg.width // 2)), 860))
+    out = f"tmp/panels/{name}_strip_{j:02d}.png"; im.convert("RGB").save(out); return out
+
 def stage_reel(name):
     total = length(name); os.makedirs("tmp/panels", exist_ok=True)
-    clips = place(name, CLIPS[name]); stick = place(name, STICK[name])
-    # keep clips apart: a clip never starts inside the previous one
+    K = json.load(open(f"tmp/cutsk_{name}.json")); C = cuts(name)
+    nh = P1_HOOK if name == "p1" else 0
+    hook_cut = max([c[2] + c[1] - c[0] for c, k in zip(C, K) if min(k) < nh], default=0.0)
+    clips = sorted(place(name, CLIPS[name])); stick = sorted(place(name, STICK[name]))
+    clips = [c for c in clips if c[0] >= hook_cut]; stick = [s_ for s_ in stick if s_[0] >= hook_cut]
     cl, last = [], -1
     for t, kind, si, d, sp in clips:
         if t < last + 0.3: t = last + 0.3
         d = min(d, total - t - 0.1)
         if d > 0.5: cl.append((round(t * FPS) / FPS, kind, si, d, sp)); last = t + d
+    force = [out_time(name, b, rng=k) for k, (a, b) in enumerate(OUTS[name][0]) if any(abs(b - j0) < 0.01 for j0, _ in SWEAR_JOINS.get(name, []))]
+    force = [snap(t) for t in force]
+    modes = reel_modes(name, total, [(t, t + d) for t, _, _, d, _ in cl], force, 2.6)
+    def during(lbls):
+        return "+".join(f"between(t,{a:.3f},{b - 0.001:.3f})" for a, b, l in modes if l in lbls) or "0"
+    clip_en = "+".join(f"between(t,{t:.3f},{t + d - 0.001:.3f})" for t, _, _, d, _ in cl) or "0"
     inputs, graph = ["-i", f"tmp/spine_{name}_v.mp4"], []
-    graph.append(f"[0:v]split=3[a][b][c];[a]{HER}[her];[b]{HIM}[him];[her][him]vstack[st];[c]{TWO}[two]")
-    en = "+".join(f"between(t,{t:.3f},{t + d - 0.001:.3f})" for t, _, _, d, _ in cl) or "0"
-    graph.append(f"[st][two]overlay=0:960:enable='{en}'[s0]")
+    graph.append(f"[0:v]split=5[a][b][c][d][e];[a]{HER}[her];[b]{HIM}[him];[her][him]vstack[st];[c]{TWO}[two];[d]{HER_SOLO}[hs];[e]{HIM_SOLO}[ms]")
+    graph.append(f"[st][hs]overlay=0:0:enable='{during('H')}'[m1];[m1][ms]overlay=0:0:enable='{during('M')}'[m2]")
+    graph.append(f"[m2][two]overlay=0:960:enable='({during('SIDE')})+({clip_en})'[s0]")
+    cur, n_in = "[s0]", 1
+    # comic strips over the top half of side-by-side shots, sliding in
+    sides = [(a, b) for a, b, l in modes if l == "SIDE"]
+    for j, (a, b) in enumerate(sides):
+        src_t = next((OUTS[name][0][k][0] for c, kk in zip(C, K) for k in kk if c[2] <= a + 0.05 <= c[2] + c[1] - c[0]), 0)
+        rng_start = src_t
+        cov = next((cv for st, cv in sorted(STRIPS, key=lambda z: -z[0]) if any(abs(st - r0) < 1 for r0, _ in [(rng_start, 0)])), None)
+        if cov is None: cov = min(STRIPS, key=lambda z: abs(z[0] - rng_start))[1]
+        if a < hook_cut: cov = STRIPS[0][1]
+        pth = strip_png(name, j, cov, ""); inputs += ["-i", pth]
+        graph.append(f"{cur}[{n_in}:v]overlay=x='if(lt(t,{a:.3f}+0.25),1080-1080*pow((t-{a:.3f})/0.25,0.5),0)':y=0:eval=frame:"
+                     f"enable='between(t,{a:.3f},{b - 0.001:.3f})'[q{j}]")
+        cur = f"[q{j}]"; n_in += 1
+    # movie clips and comics on top, sliding in from the left
     for i, (t, kind, si, d, sp) in enumerate(cl):
-        p = f"tmp/panels/{name}_{i:02d}.mp4"
-        render_panel(p, kind, si, d, sp, 1080, 960, 430, 1080, 800)
-        inputs += ["-itsoffset", f"{t:.3f}", "-i", p]
-        graph.append(f"[s{i}][{i + 1}:v]overlay=0:0:eof_action=pass:enable='between(t,{t:.3f},{t + d - 0.001:.3f})'[s{i + 1}]")
-    k = len(cl)
-    # seam line + progress bar
-    graph.append(f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];[s{k}][seam]overlay=0:957:shortest=1[sl]")
+        pth = f"tmp/panels/{name}_{i:02d}.mp4"
+        render_panel(pth, kind, si, d, sp, 1080, 960, 430, 1080, 800)
+        inputs += ["-itsoffset", f"{t:.3f}", "-i", pth]
+        graph.append(f"{cur}[{n_in}:v]overlay=x='if(lt(t,{t:.3f}+0.2),-1080+1080*pow((t-{t:.3f})/0.2,0.5),0)':y=0:eval=frame:"
+                     f"eof_action=pass:enable='between(t,{t:.3f},{t + d - 0.001:.3f})'[c{i}]")
+        cur = f"[c{i}]"; n_in += 1
+    seam_en = f"({during('STACK')})+({during('SIDE')})+({clip_en})"
+    graph.append(f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];{cur}[seam]overlay=0:957:shortest=1:enable='{seam_en}'[sl]")
     graph.append(f"color=c=0x{'%02X%02X%02X' % GOLD}:s=1080x8:r={FPS}[pb];[sl][pb]overlay=x='-1080+1080*t/{total:.3f}':y=0:shortest=1[pg]")
     ass = f"tmp/{name}.ass"; graph.append(f"[pg]subtitles='{ass}':fontsdir='fonts'[out]")
-    # ASS: captions, hook, stickers, bug, end card
+    def mode_at(t): return next((l for a, b, l in modes if a <= t < b), "STACK")
+    def in_clip(t): return any(c0 <= t < c0 + d for c0, _, _, d, _ in cl)
     hk = HOOK[name]; hook_end = 2.4
     E = [f"Dialogue: 5,{ts(0)},{ts(total)},Bug,,0,0,0,,{{\\pos(40,52)}}DOOMSDAY RANT · PART {name[-1]}",
-         f"Dialogue: 5,{ts(0)},{ts(total)},Red,,0,0,0,,{{\\pos(1040,58)}}SPOILERS",
-         f"Dialogue: 6,{ts(0)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,880)\\fad(0,120)\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[0]}",
-         f"Dialogue: 6,{ts(0.25)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,1040)\\fad(0,120)\\c{ac(GOLD)}&\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[1]}"]
-    E += caption_events(name, 960, "Cap", 24, skip_until=hook_end)
+         f"Dialogue: 5,{ts(0)},{ts(total)},Red,,0,0,0,,{{\\pos(1040,58)}}SPOILERS"]
+    # hook titles, then SPOILERS AHEAD at the end of the fast cuts
+    hy = (lambda t: (330, 480) if mode_at(t) in "HM" else (880, 1040))(0.0)
+    E += [f"Dialogue: 6,{ts(0)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,{hy[0]})\\fad(0,120)\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[0]}",
+          f"Dialogue: 6,{ts(0.25)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,{hy[1]})\\fad(0,120)\\c{ac(GOLD)}&\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[1]}"]
     sev = [(0.0, "hit", 0.32)]
+    if hook_cut:
+        sy = 380 if mode_at(hook_cut - 1.8) in "HM" else 820
+        E.append(f"Dialogue: 7,{ts(hook_cut - 1.9)},{ts(hook_cut)},Stk,,0,0,0,,{{\\an5\\pos(540,{sy})\\fad(0,100)\\fscx140\\fscy140\\t(0,140,\\fscx100\\fscy100)}}SPOILERS AHEAD")
+        sev.append((hook_cut - 1.9, "hit", 0.3))
+        for a, b, o in C:   # a whoosh on every fast cut of the hook
+            if 0.2 < o < hook_cut - 0.2 and any(abs(o - (c[2])) < 1e-6 for c, k in zip(C, K) if min(k) < nh and k[0] != K[C.index(c) - 1][0]): sev.append((o - 0.05, "whoosh", 0.12))
+    # captions: on the seam for two-person shots, low on a close-up
+    for ev in caption_events(name, 960, "Cap", 24, skip_until=hook_end):
+        a_ = ev.split(",")[1]; hh, mm, ss_ = a_.split(":"); t0 = int(hh) * 3600 + int(mm) * 60 + float(ss_)
+        if mode_at(t0 + 0.05) in "HM" and not in_clip(t0 + 0.05): ev = ev.replace("\\pos(540,960)", "\\pos(540,1560)")
+        E.append(ev)
     for t, txt, d in stick:
-        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}{txt}")
+        sy = 380 if (mode_at(t) in "HM" and not in_clip(t)) else 820
+        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,{sy})\\fad(0,100)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}{txt}")
         sev.append((t, "pop", 0.22))
     for t, *_ in cl: sev.append((max(0, t - 0.12), "whoosh", 0.16))
-    if name == "p1":   # cliffhanger end card over the last two clips
-        t0 = out_time(name, at("We have a mirror theory", 548))
-        E.append(f"Dialogue: 8,{ts(t0 + 0.6)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\fad(100,0)\\c{ac(GOLD)}&\\fscx125\\fscy125\\t(0,160,\\fscx100\\fscy100)}}PART 2 →")
-        E.append(f"Dialogue: 8,{ts(t0 + 0.6)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,840)\\fad(100,0)}}THE MIRROR THEORY")
-        sev.append((t0 + 0.6, "hit", 0.28))
+    for a, b, l in modes[1:]: sev.append((a, "whoosh", 0.05))
+    if name == "p1":
+        t0 = out_time(name, at("See you in part", 1326), last=True)
+        E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\fad(100,0)\\c{ac(GOLD)}&\\fscx125\\fscy125\\t(0,160,\\fscx100\\fscy100)}}PART 2 →")
+        E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,840)\\fad(100,0)}}FOLLOW SO YOU DON'T MISS IT")
+        sev.append((t0, "hit", 0.28))
     else:
         t0 = out_time(name, at("This is our rant", 1320))
         E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(100,0)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}FOLLOW FOR PART 3?")
         sev.append((t0, "pop", 0.22))
     open(ass, "w", encoding="utf-8").write(ass_head(1080, 1920) + "\n".join(E) + "\n")
     open(f"tmp/graph_{name}.txt", "w").write(";".join(graph))
+    json.dump(modes, open(f"tmp/modes_{name}.json", "w"))
     mix(name, total, sev, bed_db=-27)
     out = f"../Doomsday_Rant_Part{name[-1]}_9x16.mp4"
-    ff(inputs + ["-i", f"tmp/mix_{name}.wav", "-filter_complex_script", f"tmp/graph_{name}.txt", "-map", "[out]", "-map", f"{k + 1}:a",
+    ff(inputs + ["-i", f"tmp/mix_{name}.wav", "-filter_complex_script", f"tmp/graph_{name}.txt", "-map", "[out]", "-map", f"{n_in}:a",
                  "-t", f"{total:.3f}", "-r", str(FPS), "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "17",
                  "-pix_fmt", "yuv420p"] + SDR_TAGS + ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out])
-    print(out, f"{total:.1f} s, {len(cl)} clips, {len(stick)} stickers")
+    print(out, f"{total:.1f} s, {len(cl)} clips, {len(stick)} stickers, {len(sides)} strips, layouts:",
+          {l: round(sum(b - a for a, b, l2 in modes if l2 == l), 1) for l in ("H", "M", "STACK", "SIDE")})
 
 # ---------------- 9. long form (1920x1080) ----------------
 def stage_long():
