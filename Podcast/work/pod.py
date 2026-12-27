@@ -169,10 +169,35 @@ def stage_spine(names):
         save_wav(f"tmp/spine_{name}.wav", np.concatenate(parts))
     open("tmp/sel_all.txt", "w").write(";".join(g))
     ff(["-i", SRC, "-filter_complex_script", "tmp/sel_all.txt"] + maps)
+    for name in names: reorder(name)
     for name in names:
         n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets",
                                 "-of", "csv=p=0", f"tmp/spine_{name}_v.mp4"], capture_output=True, text=True).stdout.strip())
         print(name, "frames", n, "expected", sum(round(b * FPS) - round(a * FPS) for a, b, _ in cuts(name)))
+
+def reorder(name):
+    """select keeps frames in recording order, but the cut list (and the audio) can jump back and forth
+    (topic blocks, hooks). Rebuild the talk video in cut-list order from the recording-order file."""
+    C = cuts(name)
+    frames = sorted(set().union(*[range(round(a * FPS), round(b * FPS)) for a, b, _ in C]))
+    pos = {f: i for i, f in enumerate(frames)}; runs = []
+    for a, b, _ in C:
+        ka, kb = round(a * FPS), round(b * FPS); p0, n = pos[ka], kb - ka
+        if runs and runs[-1][0] + runs[-1][1] == p0: runs[-1][1] += n
+        else: runs.append([p0, n])
+    src = f"tmp/spine_{name}_v.mp4"
+    if len(runs) == 1 and runs[0][0] == 0: return
+    src0 = f"tmp/spine_{name}_srcorder.mp4"
+    if not os.path.exists(src0) or os.path.getmtime(src) > os.path.getmtime(src0): os.replace(src, src0)
+    inputs, g = [], []
+    for i, (p0, n) in enumerate(runs):
+        inputs += ["-ss", f"{max(0, (p0 - 0.5) / FPS):.5f}", "-i", src0]
+        g.append(f"[{i}:v]trim=end_frame={n},setpts=PTS-STARTPTS[r{i}]")
+    g.append("".join(f"[r{i}]" for i in range(len(runs))) + f"concat=n={len(runs)}:v=1:a=0,setpts=N/{FPS}/TB[out]")
+    open(f"tmp/reorder_{name}.txt", "w").write(";".join(g))
+    ff(inputs + ["-filter_complex_script", f"tmp/reorder_{name}.txt", "-map", "[out]", "-r", str(FPS), "-c:v", "libx264",
+                 "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p"] + SDR_TAGS + [src])
+    print(name, "reordered", len(runs), "runs")
 
 def save_wav(p, a):
     import wave
@@ -498,13 +523,14 @@ def bed(total, seed=3):
     beat = 60 / 96; ph = (t % beat) / beat; out += np.sin(2 * np.pi * 41.2 * t) * np.exp(-ph * 9) * 0.35
     return out / (np.max(np.abs(out)) + 1e-9)
 
+VOICE_LAG = 1438   # samples of delay the afftdn denoiser adds (measured)
 VOICE_EQ = ("highpass=f=80,afftdn=nf=-32:nr=5,equalizer=f=280:t=q:w=1.1:g=-2,equalizer=f=3200:t=q:w=1.0:g=2.5,"
             "acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=1.5,alimiter=limit=0.95")
 
 def mix(name, total, events, bed_db=None):
     """voice + sfx (+ bed) -> tmp/mix_<name>.wav at -14 LUFS / -1.5 dBTP"""
     ff(["-i", f"tmp/spine_{name}.wav", "-af", VOICE_EQ, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", f"tmp/voice_{name}.wav"])
-    v = load_wav(f"tmp/voice_{name}.wav"); n = int(round(total * SR)); out = np.zeros(n, np.float32); out[:min(n, len(v))] = v[:n]
+    v = load_wav(f"tmp/voice_{name}.wav")[VOICE_LAG:]; n = int(round(total * SR))   # afftdn delays the voice ~30 ms; out = np.zeros(n, np.float32); out[:min(n, len(v))] = v[:n]
     act = v[np.abs(v) > 0.02]; vr = np.sqrt((act ** 2).mean()) if len(act) else 0.1
     cache = {}
     for t, kind, lvl in events:
