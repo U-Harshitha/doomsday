@@ -25,6 +25,8 @@ CHARS = {
     "thanos": ("THANOS", "THE MAD TITAN", (91, 63, 160), (165, 140, 240), "tmp/chars/thanos.png"),
     "odin":   ("ODIN", "ALL-FATHER", (212, 160, 23), (245, 207, 90), "tmp/chars/odin.png"),
     "tobey":  ("SPIDER-MAN", "TOBEY MAGUIRE", (196, 22, 28), (240, 90, 95), "tmp/chars/tobey.png"),
+    "cap":    ("STEVE ROGERS", "CAPTAIN AMERICA", (43, 95, 184), (110, 155, 234), "tmp/chars/cap.png"),
+    "redhulk": ("RED HULK", "THADDEUS ROSS", (163, 18, 38), (242, 87, 106), "tmp/chars/redhulk.png"),
 }
 
 def ease_out(p): p = min(max(p, 0), 1); return 1 - (1 - p) ** 3

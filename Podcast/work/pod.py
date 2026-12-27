@@ -69,18 +69,20 @@ P1 = [(331.25, 333.75), (324.95, 326.10),   # HOOK (fast, full sentences): Reed 
       (1326.95, 1328.60)]                     # See you in part 2.
 P1_HOOK = 6                                   # the first 6 ranges are the hook
 HOOKN = {"p1": P1_HOOK, "p2": 5}
-SWEAR_JOINS = {"p1": [(199.98, 200.56)]}      # (end of the piece before, start of the piece after) a removed swear
+SWEAR_JOINS = {"p1": [(199.98, 200.56)], "p2": [(341.96, 342.56)]}      # (end of the piece before, start of the piece after) a removed swear
 P2 = [(778.55, 780.20), (763.00, 764.30),   # HOOK: Because Thor is Pokemon. ... Go for the neck, Thor.
       (1183.05, 1186.05),                     #   They're like, oh, he's our friend from MIT second year.
       (832.48, 835.60), (1315.05, 1318.85),   #   I was like, bro, my childhood died. ... the biggest prank the Russo brothers played on me.
       (439.90, 455.30), (461.20, 464.00),     # the Ant-Man theory: make the Earth small ... the physics department
       (468.85, 476.60),                       #   ... why did Ant-Man have to die
       (750.65, 787.75),                       # Thor dies: go for the head ... go for the neck ... Pokemon stop at three
+      (690.20, 695.75),                       # Steve Rogers is Matt Donovan, he just doesn't die
       (802.70, 836.00),                       # Secret Wars runtime ... Tobey died ... my childhood died
-      (1144.50, 1176.00),                     # how Doom killed Loki: off-screen
-      (1176.70, 1194.75),                     # the Darkhold ... "our friend from MIT second year" ... Peace out. That's it.
-      (1303.95, 1326.99)]                     # a wisp of smoke ... the biggest prank ... this is our rant about Doomsday                   # just a wisp of smoke ... This is our rant about Doomsday.
-OUTS = {"long": (LONG, 0.38, 0.10, 0.16), "p1": (P1, 0.32, 0.08, 0.13), "p2": (P2, 0.32, 0.08, 0.13)}
+      (341.00, 341.96), (342.56, 353.98),     # and what (the f*ck) is a red Hulk doing on a dinosaur ... Brand New Day's was way better
+      (1144.50, 1163.95), (1169.62, 1176.00), # how Doom killed Loki: off-screen ... at least show the fight. Please. | it can't always be green magic
+      (1181.45, 1194.75),                     # "our friend from MIT second year" ... Peace out. That's it.
+      (1305.40, 1326.99)]                     # a wisp of smoke ... the biggest prank ... this is our rant about Doomsday
+OUTS = {"long": (LONG, 0.38, 0.10, 0.16), "p1": (P1, 0.32, 0.08, 0.13), "p2": (P2, 0.22, 0.06, 0.10)}   # p2: tighter pauses to fit 3:00
 
 _EN = None
 def energy():
@@ -301,6 +303,7 @@ SRCV = {   # kind -> (path, tag)
     "ffcomic": (f"{COMICS}/Fantastic_Four_Vol_1_5.jpg", "FANTASTIC FOUR #5 (1962)"),
     "sentry": (f"{PICS}/Sentry_appears.png", "THUNDERBOLTS* (2025)"),
     "cast": (f"{PICS}/doomsday_cast_art.jpg", "AVENGERS: DOOMSDAY — CAST ART"),
+    "postcredit": ("tmp/yt/postcredit.webm", "AVENGERS: DOOMSDAY — POST-CREDIT SCENE (FILMED IN CINEMA)"),
 }
 # (phrase it starts on, search-from second, kind, source in-point, seconds on screen, playback speed)
 CLIPS = {
@@ -370,7 +373,8 @@ STICK = {
         ("Thor is Pokemon", 778, "THOR = POKÉMON", 1.5), ("I'll just not watch", 803, "NOT WATCHING", 1.4),
         ("my childhood died", 833, "MY CHILDHOOD DIED", 1.8), ("Offscreen. Claws", 1151, "KILLED OFF-SCREEN", 1.6),
         ("green versus green", 1172, "GREEN VS GREEN", 1.5), ("from MIT second year", 1184, "MIT, SECOND YEAR", 1.6),
-        ("biggest prank", 1314, "BIGGEST PRANK", 1.5)]
+        ("biggest prank", 1314, "BIGGEST PRANK", 1.5), ("he just doesn't die", 693, "HE JUST DOESN'T DIE", 1.6),
+        ("on a dinosaur", 344, "RED HULK. ON A DINOSAUR.", 1.8), ("worst post credit", 346, "WORST POST-CREDIT EVER", 1.6)]
 }
 HOOK = {"p1": ("MADE FOR", "10-YEAR-OLDS?!"), "p2": ("PART 2", "GO FOR THE NECK")}
 
@@ -802,9 +806,12 @@ TOP = {"p2": [("a very dumb theory", 439, "card", "antman", "DUMB THEORY"), ("ma
               ("Go for the head", 752, "clip", "tr", 95.12, 0.7), ("a thousand years old", 755, "card", "thor", "1000 YEARS OLD"),
               ("Go for the neck", 762, "clip", "tr", 134.00, 0.6), ("like you did with Thanos", 764, "card", "thanos", "HEAD. OFF."),
               ("Valhalla", 768, "card", "odin", "GO BACK!"), ("Because Thor is Pokemon", 777, "card", "thor", "+1 POWER-UP"),
+              ("Steve Rogers is Matt", 690, "card", "cap", "NEVER DIES"), ("he just doesn't die", 693, "clip", "tr", 129.60, 0.6),
               ("imagine if Secret Wars", 802, "pic", "swcomic"), ("based on the runtime", 803, "strip", "swcomic", "swcomic8"),
               ("what's with", 810, "clip", "tr", 154.30, 0.8), ("the Toby scene", 805, "card", "tobey", "MY CHILDHOOD"),
               ("you can't cry", 820, "clip", "pack", 0.05, 1), ("Fantastic Four comes", 825, "pic", "ffcomic"),
+              ("is a red hulk doing", 342, "card", "redhulk", "ON A DINO?!"), ("on a dinosaur", 344, "clip", "postcredit", 12.0, 1),
+              ("worst post credit", 346, "clip", "postcredit", 19.0, 1),
               ("I like Thanos", 1144, "card", "thanos", "RESPECT"), ("How did Doom kill", 1146, "clip", "godbreak", 1.0, 1),
               ("And Loki didn't see", 1150, "card", "loki", "OFF-SCREEN?!"), ("at least show the fight", 1158, "clip", "loki_hands", 0.0, 1),
               ("could design it", 1160, "clip", "born", 0.0, 1), ("green versus green", 1170, "card", "doom", "GREEN VS GREEN"),
@@ -814,7 +821,8 @@ TOP = {"p2": [("a very dumb theory", 439, "card", "antman", "DUMB THEORY"), ("ma
               ("wisp of smoke", 1310, "clip", "tr", 135.90, 0.6), ("biggest prank", 1314, "card", "doom", "BIGGEST PRANK"), ("It was just a wisp", 1318, "clip", "tr", 135.90, 0.6),
               ("This is our rant", 1320, "pic", "cast")]}
 PAN_W, PAN_H, PAN_Y = 1180, 1049, 15            # bottom half: a slightly zoomed two-shot ...
-PAN_X = {"H": 890, "M": 970, "B": 930}         # ... whose centre drifts toward whoever is talking
+PAN_X = {"H": 890, "M": 970, "B": 930}
+CLOSE_SHARE = 0.30                              # share of the Reel shown as a full-screen close-up of whoever talks         # ... whose centre drifts toward whoever is talking
 
 def src_len(path):
     if path.lower().endswith((".jpg", ".jpeg", ".png")): return 1e9
@@ -873,9 +881,26 @@ def stage_reel_pan(name):
         pp = f"min(1,(t-{a:.3f})/0.6)"; ease = f"({pp})*({pp})*(3-2*({pp}))"
         terms.append(f"gte(t,{a:.3f})*lt(t,{b:.3f})*({prev}+({x - prev})*{ease})"); prev = x
     xexpr = "+".join(terms)
-    graph = [f"[0:v]crop={PAN_W}:{PAN_H}:'{xexpr}':{PAN_Y},scale=1080:960:flags=lanczos,setsar=1[bot]",
+    # ~30 % of the time: a full-screen close-up when one person talks on their own, where it hides the fewest top items
+    Wd = speaker_of_words(name); gaps = [snap((u["e"] + v["s"]) / 2) for u, v in zip(Wd, Wd[1:]) if v["s"] - u["e"] >= 0.12]
+    weight = {"card": 3, "clip": 2, "pic": 1, "strip": 1}; cand = []
+    for a, b, l in modes:
+        if l not in ("H", "M") or a < hook_cut or b - a < 2.5: continue
+        e = max([g for g in gaps if a + 2.5 <= g <= min(b, a + 8.0)], default=min(b, a + 8.0))
+        hidden = sum(weight[it[0]] for t0, t1, it in tl if a + 0.3 < t0 < e - 0.3)
+        cand.append((hidden, -(e - a), a, e, l))
+    close, got = [], 0.0
+    for hidden, neg, a, e, l in sorted(cand):
+        if got >= CLOSE_SHARE * total: break
+        close.append((a, e, l)); got += e - a
+    close.sort()
+    def in_close(t): return next((l for a, e, l in close if a <= t < e), None)
+    cl_en = lambda who: "+".join(f"between(t,{a:.3f},{e - 0.001:.3f})" for a, e, l in close if l in who) or "0"
+    graph = [f"[0:v]split=3[p][hh][mm];[p]crop={PAN_W}:{PAN_H}:'{xexpr}':{PAN_Y},scale=1080:960:flags=lanczos,setsar=1[bot]",
              "[1:v]setsar=1[top];[top][bot]vstack[v0]",
-             f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];[v0][seam]overlay=0:957:shortest=1[sl]",
+             f"[hh]{HER_SOLO},setsar=1[hs];[mm]{HIM_SOLO},setsar=1[ms]",
+             f"[v0][hs]overlay=0:0:enable='{cl_en('H')}'[v1];[v1][ms]overlay=0:0:enable='{cl_en('M')}'[v2]",
+             f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];[v2][seam]overlay=0:957:shortest=1:enable='not({cl_en('HM')})'[sl]",
              f"color=c=0x{'%02X%02X%02X' % GOLD}:s=1080x8:r={FPS}[pb];[sl][pb]overlay=x='-1080+1080*t/{total:.3f}':y=0:shortest=1[pg]",
              f"[pg]subtitles='tmp/{name}.ass':fontsdir='fonts'[out]"]
     # titles, captions on the seam, stickers low in the top half
@@ -888,12 +913,17 @@ def stage_reel_pan(name):
     if hook_cut:
         E.append(f"Dialogue: 7,{ts(hook_cut - 1.9)},{ts(hook_cut)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx140\\fscy140\\t(0,140,\\fscx100\\fscy100)}}SPOILERS AHEAD")
         sev.append((hook_cut - 1.9, "hit", 0.3))
-    E += caption_events(name, 960, "Cap", 24, skip_until=hook_end)
+    for ev in caption_events(name, 960, "Cap", 24, skip_until=hook_end):
+        a_ = ev.split(",")[1]; hh, mm, ss_ = a_.split(":")
+        if in_close(int(hh) * 3600 + int(mm) * 60 + float(ss_) + 0.05): ev = ev.replace("\\pos(540,960)", "\\pos(540,1560)")
+        E.append(ev)
     stick = [s_ for s_ in sorted(place(name, STICK[name])) if s_[0] >= hook_cut]
     for t, txt, d in stick:
-        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}{txt}")
+        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,{380 if in_close(t) else 820})\\fad(0,100)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}{txt}")
         sev.append((t, "pop", 0.22))
-    for a, b, it in tl[1:]: sev.append((max(0, a - 0.12), "whoosh", 0.14 if it[0] != "card" else 0.2))
+    for a, b, it in tl[1:]:
+        if not in_close(a): sev.append((max(0, a - 0.12), "whoosh", 0.14 if it[0] != "card" else 0.2))
+    for a, e, l in close: sev += [(max(0, a - 0.08), "whoosh", 0.12), (max(0, e - 0.08), "whoosh", 0.12)]
     t0 = out_time(name, at("This is our rant", 1320)) if name == "p2" else out_time(name, at("See you in part", 1326), last=True)
     end1, end2 = ("THAT'S THE RANT", "FOLLOW FOR MORE") if name == "p2" else ("PART 2 →", "FOLLOW SO YOU DON'T MISS IT")
     E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\fad(100,0)\\c{ac(GOLD)}&\\fscx125\\fscy125\\t(0,160,\\fscx100\\fscy100)}}{end1}")
@@ -908,7 +938,9 @@ def stage_reel_pan(name):
         "-map", "[out]", "-map", "2:a", "-t", f"{total:.3f}", "-r", str(FPS), "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "17",
         "-pix_fmt", "yuv420p"] + SDR_TAGS + ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out])
     print(out, f"{total:.1f} s, top items {len(tl)} ({sum(1 for *_, it in tl if it[0] == 'card')} cards), stickers {len(stick)},",
-          "pan:", {k: round(sum(b - a for a, b, l in modes if (l if l in 'HM' else 'B') == k), 1) for k in 'HMB'})
+          "pan:", {k: round(sum(b - a for a, b, l in modes if (l if l in 'HM' else 'B') == k), 1) for k in 'HMB'},
+          f"close-ups {len(close)} = {got:.1f} s ({got / total:.0%})")
+    json.dump(close, open(f"tmp/close_{name}.json", "w"))
 
 # ---------------- 9. long form (1920x1080) ----------------
 def stage_long():
