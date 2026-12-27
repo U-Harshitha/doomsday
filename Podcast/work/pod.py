@@ -580,7 +580,9 @@ STRIPS = [  # (first source second of the content, covers) -> covers shown above
 
 def speaker_of_words(name):
     """output words with a speaker label from the voice pitch: H (higher voice, her), M (him), None"""
-    W = words(); f0 = json.load(open("tmp/word_f0.json")); lab = {id(w): (None if p is None else ("H" if p > 185 else "M")) for w, p in zip(W, f0)}
+    W = words()
+    if os.path.exists("tmp/word_spk.json"): lab = {id(w): l for w, l in zip(W, json.load(open("tmp/word_spk.json"))["who"])}   # speakers.py
+    else: lab = {id(w): (None if p is None else ("H" if p > 185 else "M")) for w, p in zip(W, json.load(open("tmp/word_f0.json")))}
     out = []
     for k, (a, b) in enumerate(OUTS[name][0]):
         for w in W:
@@ -588,7 +590,7 @@ def speaker_of_words(name):
                 out.append(dict(w=w["w"], s=out_time(name, max(a, w["s"]), rng=k), e=out_time(name, min(b, w["e"]), rng=k), who=lab[id(w)], k=k))
     return out
 
-def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
+def reel_modes(name, total, clip_iv, force_cuts, hook_lock, split_solo=True):
     """timeline of layouts: H / M (one person talking: close-up), STACK or SIDE (conversation, alternating),
     C (a movie clip or comic on top, both of them below)"""
     Wd = speaker_of_words(name); sent, cur = [], []
@@ -639,7 +641,7 @@ def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
     # long close-ups: every ~7 s cut to both of them for a few seconds (reactions), then back
     out2 = []
     for a, b, l in iv:
-        if l in ("H", "M") and b - a > 12:
+        if split_solo and l in ("H", "M") and b - a > 12:
             t = a
             while b - t > 12:
                 c1 = [m_ for m_ in mids if t + 5.5 <= m_ <= t + 8.5]
@@ -790,6 +792,124 @@ def stage_reel(name):
     print(out, f"{total:.1f} s, {len(cl)} clips, {len(stick)} stickers, {len(sides)} strips, layouts:",
           {l: round(sum(b - a for a, b, l2 in modes if l2 == l), 1) for l in ("H", "M", "STACK", "SIDE")})
 
+# ---------------- 8b. Reel, pan layout: media on top all the way through, both of them below ----------------
+# top half: (phrase, after, kind, args...) -> "card" char burst | "clip" srcv_kind src_in speed | "pic" srcv_kind | "strip" cover cover
+TOP_HOOK = {"p2": [("card", "thor", "POKÉMON?!"), ("clip", "tr", 95.12, 1), ("card", "doom", "MIT, 2ND YEAR?"),
+                   ("card", "tobey", "RIP CHILDHOOD"), ("clip", "tr", 135.90, 0.6)]}
+TOP = {"p2": [("a very dumb theory", 439, "card", "antman", "DUMB THEORY"), ("make the earth small", 447, "pic", "incursion"),
+              ("consult the physics", 452, "strip", "incursion", "swcomic"), ("give it to John", 469, "card", "torch", "FIREPROOF"),
+              ("why did Ant -Man have", 473, "card", "antman", "WHY DIE?!"), ("And then Thor dies", 748, "clip", "tr", 110.20, 0.8),
+              ("Go for the head", 752, "clip", "tr", 95.12, 0.7), ("a thousand years old", 755, "card", "thor", "1000 YEARS OLD"),
+              ("Go for the neck", 762, "clip", "tr", 134.00, 0.6), ("like you did with Thanos", 764, "card", "thanos", "HEAD. OFF."),
+              ("Valhalla", 768, "card", "odin", "GO BACK!"), ("Because Thor is Pokemon", 777, "card", "thor", "+1 POWER-UP"),
+              ("imagine if Secret Wars", 802, "pic", "swcomic"), ("based on the runtime", 803, "strip", "swcomic", "swcomic8"),
+              ("what's with", 810, "clip", "tr", 154.30, 0.8), ("the Toby scene", 805, "card", "tobey", "MY CHILDHOOD"),
+              ("you can't cry", 820, "clip", "pack", 0.05, 1), ("Fantastic Four comes", 825, "pic", "ffcomic"),
+              ("I like Thanos", 1144, "card", "thanos", "RESPECT"), ("How did Doom kill", 1146, "clip", "godbreak", 1.0, 1),
+              ("And Loki didn't see", 1150, "card", "loki", "OFF-SCREEN?!"), ("at least show the fight", 1158, "clip", "loki_hands", 0.0, 1),
+              ("could design it", 1160, "clip", "born", 0.0, 1), ("green versus green", 1170, "card", "doom", "GREEN VS GREEN"),
+              ("he found the Darkhold", 1174, "pic", "strange"), ("you know how they introduced", 1178, "clip", "tr", 83.85, 1),
+              ("friend from MIT", 1182, "card", "doom", "MIT, 2ND YEAR?"), ("fascist dictator", 1184, "pic", "doomcomic"),
+              ("his people go", 1188, "strip", "bookdoom2", "doomcomic"), ("it was dreamwalking", 1303, "strip", "strange", "swcomic8"),
+              ("wisp of smoke", 1310, "clip", "tr", 135.90, 0.6), ("biggest prank", 1314, "card", "doom", "BIGGEST PRANK"), ("It was just a wisp", 1318, "clip", "tr", 135.90, 0.6),
+              ("This is our rant", 1320, "pic", "cast")]}
+PAN_W, PAN_H, PAN_Y = 1180, 1049, 15            # bottom half: a slightly zoomed two-shot ...
+PAN_X = {"H": 890, "M": 970, "B": 930}         # ... whose centre drifts toward whoever is talking
+
+def src_len(path):
+    if path.lower().endswith((".jpg", ".jpeg", ".png")): return 1e9
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                capture_output=True, text=True).stdout.strip())
+
+def top_segment(name, j, item, dur, out):
+    """render one top-half item of exactly round(dur*FPS) frames, 1080x960"""
+    import cards
+    n = round(dur * FPS); typ = item[0]
+    if typ == "card": return cards.render(item[1], item[2], n, out)
+    if typ == "strip":
+        png = strip_png(name, j, (item[1], item[2]), "")
+        ff(["-loop", "1", "-framerate", str(FPS), "-i", png, "-vf",
+            f"scale=w='trunc(1080*(1+0.05*t/{dur:.3f})/2)*2':h=-2:eval=frame,crop=1080:960,setsar=1",
+            "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", out]); return out
+    kind = item[1]; src_in = item[2] if typ == "clip" else 0.0; speed = item[3] if typ == "clip" else 1.0
+    room = src_len(SRCV[kind][0]) - src_in - 0.15
+    if room < dur * speed: speed = max(0.5, room / dur)
+    render_panel(out, kind, src_in, dur, speed, 1080, 960, 430, 1080, 800)
+    got = int(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames",
+                              "-of", "csv=p=0", out], capture_output=True, text=True).stdout.strip() or 0)
+    if got < n:   # the clip ran out: hold its last frame
+        tmp_ = out[:-4] + "_short.mp4"; os.replace(out, tmp_)
+        ff(["-i", tmp_, "-vf", f"tpad=stop_mode=clone:stop={n - got + 2}", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast",
+            "-crf", "14", "-pix_fmt", "yuv420p", out])
+    return out
+
+def stage_reel_pan(name):
+    total = length(name); os.makedirs("tmp/panels", exist_ok=True); os.makedirs("tmp/top", exist_ok=True)
+    K = json.load(open(f"tmp/cutsk_{name}.json")); C = cuts(name); nh = HOOKN.get(name, 0)
+    hook_cut = max([c[2] + c[1] - c[0] for c, k in zip(C, K) if min(k) < nh], default=0.0)
+    # top half timeline: the hook items on each hook line, then the table, each item until the next one
+    items = []
+    for r, it in enumerate(TOP_HOOK.get(name, [])):
+        st = min(c[2] for c, k in zip(C, K) if r in k); items.append((0.0 if r == 0 else snap(st), it))
+    for sp in TOP[name]:
+        t = at(sp[0], sp[1])
+        if not any(a - 0.05 <= t <= b for a, b, _ in C): print("skipped (cut):", sp[0]); continue
+        items.append((max(hook_cut, snap(out_time(name, t, last=True) - 0.1)), sp[2:]))
+    items.sort(key=lambda x: x[0]); tl = []
+    for i, (t, it) in enumerate(items):
+        e = items[i + 1][0] if i + 1 < len(items) else total
+        if e - t >= 0.5: tl.append((t, e, it))
+    segs = []
+    for j, (a, b, it) in enumerate(tl):
+        segs.append(top_segment(name, j, it, round(b * FPS) / FPS - round(a * FPS) / FPS, f"tmp/top/{name}_{j:02d}.mp4"))
+    open(f"tmp/top/{name}_list.txt", "w").write("".join(f"file '{os.path.basename(p_)}'\n" for p_ in segs))
+    ff(["-f", "concat", "-safe", "0", "-i", f"tmp/top/{name}_list.txt", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
+        "-pix_fmt", "yuv420p", "-r", str(FPS), f"tmp/top_{name}.mp4"])
+    # bottom half: pan toward the speaker, eased over 0.6 s
+    modes = reel_modes(name, total, [], [], 0, split_solo=False)
+    tgt = [(a, b, PAN_X["H" if l == "H" else "M" if l == "M" else "B"] - PAN_W // 2) for a, b, l in modes]
+    terms, prev = [], tgt[0][2]
+    for a, b, x in tgt:
+        pp = f"min(1,(t-{a:.3f})/0.6)"; ease = f"({pp})*({pp})*(3-2*({pp}))"
+        terms.append(f"gte(t,{a:.3f})*lt(t,{b:.3f})*({prev}+({x - prev})*{ease})"); prev = x
+    xexpr = "+".join(terms)
+    graph = [f"[0:v]crop={PAN_W}:{PAN_H}:'{xexpr}':{PAN_Y},scale=1080:960:flags=lanczos,setsar=1[bot]",
+             "[1:v]setsar=1[top];[top][bot]vstack[v0]",
+             f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];[v0][seam]overlay=0:957:shortest=1[sl]",
+             f"color=c=0x{'%02X%02X%02X' % GOLD}:s=1080x8:r={FPS}[pb];[sl][pb]overlay=x='-1080+1080*t/{total:.3f}':y=0:shortest=1[pg]",
+             f"[pg]subtitles='tmp/{name}.ass':fontsdir='fonts'[out]"]
+    # titles, captions on the seam, stickers low in the top half
+    hk = HOOK[name]; hook_end = 2.4
+    E = [f"Dialogue: 5,{ts(0)},{ts(total)},Bug,,0,0,0,,{{\\pos(40,52)}}DOOMSDAY RANT · PART {name[-1]}",
+         f"Dialogue: 5,{ts(0)},{ts(total)},Red,,0,0,0,,{{\\pos(1040,58)}}SPOILERS",
+         f"Dialogue: 6,{ts(0)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,880)\\fad(0,120)\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[0]}",
+         f"Dialogue: 6,{ts(0.25)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,1040)\\fad(0,120)\\c{ac(GOLD)}&\\fscx120\\fscy120\\t(0,160,\\fscx100\\fscy100)}}{hk[1]}"]
+    sev = [(0.0, "hit", 0.32)]
+    if hook_cut:
+        E.append(f"Dialogue: 7,{ts(hook_cut - 1.9)},{ts(hook_cut)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx140\\fscy140\\t(0,140,\\fscx100\\fscy100)}}SPOILERS AHEAD")
+        sev.append((hook_cut - 1.9, "hit", 0.3))
+    E += caption_events(name, 960, "Cap", 24, skip_until=hook_end)
+    stick = [s_ for s_ in sorted(place(name, STICK[name])) if s_[0] >= hook_cut]
+    for t, txt, d in stick:
+        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}{txt}")
+        sev.append((t, "pop", 0.22))
+    for a, b, it in tl[1:]: sev.append((max(0, a - 0.12), "whoosh", 0.14 if it[0] != "card" else 0.2))
+    t0 = out_time(name, at("This is our rant", 1320)) if name == "p2" else out_time(name, at("See you in part", 1326), last=True)
+    end1, end2 = ("THAT'S THE RANT", "FOLLOW FOR MORE") if name == "p2" else ("PART 2 →", "FOLLOW SO YOU DON'T MISS IT")
+    E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\fad(100,0)\\c{ac(GOLD)}&\\fscx125\\fscy125\\t(0,160,\\fscx100\\fscy100)}}{end1}")
+    E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,840)\\fad(100,0)}}{end2}")
+    sev.append((t0, "hit", 0.28))
+    open(f"tmp/{name}.ass", "w", encoding="utf-8").write(ass_head(1080, 1920) + "\n".join(E) + "\n")
+    open(f"tmp/graph_{name}.txt", "w").write(";".join(graph)); json.dump(modes, open(f"tmp/modes_{name}.json", "w"))
+    json.dump([(a, b, list(it)) for a, b, it in tl], open(f"tmp/top_{name}.json", "w"))
+    mix(name, total, sev, bed_db=-27)
+    out = f"../Doomsday_Rant_Part{name[-1]}_9x16.mp4"
+    ff(["-i", f"tmp/spine_{name}_v.mp4", "-i", f"tmp/top_{name}.mp4", "-i", f"tmp/mix_{name}.wav", "-filter_complex_script", f"tmp/graph_{name}.txt",
+        "-map", "[out]", "-map", "2:a", "-t", f"{total:.3f}", "-r", str(FPS), "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "17",
+        "-pix_fmt", "yuv420p"] + SDR_TAGS + ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out])
+    print(out, f"{total:.1f} s, top items {len(tl)} ({sum(1 for *_, it in tl if it[0] == 'card')} cards), stickers {len(stick)},",
+          "pan:", {k: round(sum(b - a for a, b, l in modes if (l if l in 'HM' else 'B') == k), 1) for k in 'HMB'})
+
 # ---------------- 9. long form (1920x1080) ----------------
 def stage_long():
     name = "long"; os.makedirs("tmp/panels", exist_ok=True)
@@ -895,6 +1015,7 @@ if __name__ == "__main__":
                 parts.append(q)
             save_wav(f"tmp/spine_{nm}.wav", np.concatenate(parts)); print(nm, "audio written")
     elif cmd == "reel": stage_reel("p" + sys.argv[2])
+    elif cmd == "pan": stage_reel_pan("p" + sys.argv[2])
     elif cmd == "long": stage_long()
     elif cmd == "text":
         for nm in sys.argv[2:]:
