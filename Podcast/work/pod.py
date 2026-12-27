@@ -54,7 +54,7 @@ CARD = 1.6   # seconds of chapter card between blocks
 # Reels: the funniest, clearest runs, in story order
 P1 = [(331.25, 333.75), (324.95, 326.10),   # HOOK (fast, full sentences): Reed is the dumbest ... The three are useless.
       (616.28, 617.85), (631.28, 632.95),     #   I blame Sentry ... Go Shang-Chi. Shang-Chi is goated.
-      (111.45, 112.40), (240.50, 242.14),     #   Why did we cry? ... This is the director's cut.
+      (206.05, 208.40), (240.50, 242.14),     #   No, this movie was made for 10-year-olds. ... This is the director's cut.
       (3.30, 3.95), (8.10, 10.00),            # Hello. We're here to hate about Doomsday.
       (18.30, 24.98),                         # It ruined my Christmas. It ruined me making a series about Doomsday.
       (197.05, 199.98), (200.56, 221.62),     # the Russos: 10-year-olds ("the fuck" cut out), 50 movies, the ticket
