@@ -68,17 +68,18 @@ P1 = [(331.25, 333.75), (324.95, 326.10),   # HOOK (fast, full sentences): Reed 
       (175.08, 183.58),                       # the Stark Solutions guy
       (1326.95, 1328.60)]                     # See you in part 2.
 P1_HOOK = 6                                   # the first 6 ranges are the hook
+HOOKN = {"p1": P1_HOOK, "p2": 5}
 SWEAR_JOINS = {"p1": [(199.98, 200.56)]}      # (end of the piece before, start of the piece after) a removed swear
-P2 = [(551.00, 572.90), (579.55, 586.60),   # the mirror theory ... Guardians of the Galaxy? They are collected
-      (616.30, 636.30),                     # I blame Sentry ... Shang-Chi is goated
-      (724.30, 732.10),                     # let Claude write your script
-      (750.70, 768.10), (778.55, 787.30),   # Thor dies: go for the head -> go for the neck; Thor is Pokemon
-      (802.70, 811.60),                     # if Secret Wars is 2h30 I'm not watching
-      (813.35, 835.55),                     # Tobey died ... my childhood died
-      (900.90, 914.30),                     # how many times is Vision gonna come back
-      (1144.50, 1162.82),                   # I like Thanos; how did Doom kill Loki? Off-screen
-      (1181.50, 1198.58),                   # "our friend from MIT second year" ... dumbest heroes
-      (1311.25, 1327.30)]                   # just a wisp of smoke ... This is our rant about Doomsday.
+P2 = [(778.55, 780.20), (763.00, 764.30),   # HOOK: Because Thor is Pokemon. ... Go for the neck, Thor.
+      (1183.05, 1186.05),                     #   They're like, oh, he's our friend from MIT second year.
+      (832.48, 835.60), (1315.05, 1318.85),   #   I was like, bro, my childhood died. ... the biggest prank the Russo brothers played on me.
+      (439.90, 455.30), (461.20, 464.00),     # the Ant-Man theory: make the Earth small ... the physics department
+      (468.85, 476.60),                       #   ... why did Ant-Man have to die
+      (750.65, 787.75),                       # Thor dies: go for the head ... go for the neck ... Pokemon stop at three
+      (802.70, 836.00),                       # Secret Wars runtime ... Tobey died ... my childhood died
+      (1144.50, 1176.00),                     # how Doom killed Loki: off-screen
+      (1176.70, 1194.75),                     # the Darkhold ... "our friend from MIT second year" ... Peace out. That's it.
+      (1303.95, 1326.99)]                     # a wisp of smoke ... the biggest prank ... this is our rant about Doomsday                   # just a wisp of smoke ... This is our rant about Doomsday.
 OUTS = {"long": (LONG, 0.38, 0.10, 0.16), "p1": (P1, 0.32, 0.08, 0.13), "p2": (P2, 0.32, 0.08, 0.13)}
 
 _EN = None
@@ -312,12 +313,12 @@ CLIPS = {
         ("Sustorm is", 318, "ffcomic", 0, 2.4, 1), ("Reed Richards is", 330, "tr", 43.30, 2.0, 1),
         ("I blame sentry", 615, "sentry", 0, 2.4, 1), ("Go Shang", 630, "tr", 151.00, 2.0, 1),
         ("Everyone", 105, "tr", 154.30, 3.6, 1), ("not superior Tony", 175, "pack", 0.05, 1.9, 1)],
- "p2": [("universes were colliding", 548, "born", 0.0, 1.9, 0.8), ("Mars is colliding", 560, "marvtear", 5.9, 1.6, 1),
-        ("I blame sentry", 610, "sentry", 0, 2.4, 1), ("Go Shang", 630, "tr", 151.00, 2.0, 1),
-        ("The offscreen saga", 680, "tr", 138.25, 1.9, 1), ("then Thor dies", 749, "tr", 110.20, 1.9, 1),
-        ("Go for the head", 755, "tr", 95.12, 1.6, 0.7), ("Rune King", 790, "tr", 134.00, 1.3, 0.6),
-        ("if Secret Wars", 802, "swcomic", 0, 2.4, 1), ("How did Doom kill", 1148, "godbreak", 1.0, 2.6, 1),
-        ("you know how they introduced", 1180, "tr", 83.85, 2.0, 1), ("wisp of smoke", 1312, "tr", 135.90, 1.4, 0.6)],
+ "p2": [("so Ant -Man has", 441, "tr", 154.30, 2.2, 1), ("make the earth small", 447, "incursion", 0, 2.2, 1),
+        ("why did Ant -Man have", 474, "pack", 0.05, 1.9, 1), ("And then Thor dies", 749, "tr", 110.20, 1.9, 1),
+        ("Go for the head", 755, "tr", 95.12, 1.6, 0.7), ("Valhalla", 770, "dying", 0.0, 2.0, 0.6),
+        ("imagine if Secret Wars", 802, "swcomic", 0, 2.4, 1), ("Fantastic Four comes", 830, "ffcomic", 0, 2.0, 1),
+        ("How did Doom kill", 1148, "godbreak", 1.0, 2.6, 1), ("the Darkhold", 1166, "strange", 0, 2.2, 1),
+        ("fascist dictator", 1186, "doomcomic", 0, 2.2, 1), ("wisp of smoke", 1312, "tr", 135.90, 1.4, 0.6)],
  "long": [("Recapping people", 25, "tr", 158.00, 3.0, 1), ("Everyone", 105, "tr", 154.30, 6.0, 1), ("the Loki season", 25, "sacred", 0.0, 2.5, 1),
         ("for him to be", 30, "loki_hands", 0.0, 2.4, 1), ("magic working in", 44, "tva", 0.0, 1.8, 0.6),
         ("Because Doom", 48, "tr", 83.85, 2.0, 1), ("Become god of trees", 83, "dying", 0.0, 2.0, 0.6),
@@ -364,14 +365,14 @@ STICK = {
         ("the dumbest person on the planet", 333, "DUMBEST MAN IN THE MULTIVERSE", 2.0),
         ("Why will he faint", 622, "SENTRY... FAINTED?", 1.6), ("Shang -Chi is goated", 631, "GOATED", 1.3),
         ("Why did we cry", 110, "WHY DID WE CRY?!", 1.4), ("Stark solution guy", 177, "STARK SOLUTIONS?", 1.6)],
- "p2": [("Earth will survive", 570, "EARTH ALWAYS SURVIVES", 1.6), ("They are collected", 583, "EVERYONE'S COLLECTED", 1.5),
-        ("Shang -Chi is goated", 631, "GOATED", 1.3), ("let Claude write", 725, "LET AI WRITE IT. PLEASE.", 1.8),
-        ("Go for the neck", 763, "GO FOR THE NECK, THOR", 1.8), ("Thor is Pokemon", 778, "THOR = POKÉMON", 1.5),
-        ("I'll just not watch", 803, "NOT WATCHING", 1.4), ("my childhood died", 833, "MY CHILDHOOD DIED", 1.8),
-        ("He dies, he's back", 903, "DIES. RETURNS. REPEAT.", 2.0), ("Offscreen. Claws", 1151, "KILLED OFF-SCREEN", 1.6),
-        ("from MIT second year", 1184, "MIT, SECOND YEAR", 1.6), ("biggest prank", 1314, "BIGGEST PRANK", 1.5)],
+ "p2": [("a very dumb theory", 440, "A VERY DUMB THEORY", 1.6), ("consult the physics", 452, "PHYSICS DEPT, HELP", 1.6),
+        ("why did Ant -Man have to die", 474, "RIP ANT-MAN?", 1.4), ("Go for the neck", 763, "GO FOR THE NECK, THOR", 1.8),
+        ("Thor is Pokemon", 778, "THOR = POKÉMON", 1.5), ("I'll just not watch", 803, "NOT WATCHING", 1.4),
+        ("my childhood died", 833, "MY CHILDHOOD DIED", 1.8), ("Offscreen. Claws", 1151, "KILLED OFF-SCREEN", 1.6),
+        ("green versus green", 1172, "GREEN VS GREEN", 1.5), ("from MIT second year", 1184, "MIT, SECOND YEAR", 1.6),
+        ("biggest prank", 1314, "BIGGEST PRANK", 1.5)]
 }
-HOOK = {"p1": ("MADE FOR", "10-YEAR-OLDS?!"), "p2": ("PART 2", "THE MIRROR THEORY")}
+HOOK = {"p1": ("MADE FOR", "10-YEAR-OLDS?!"), "p2": ("PART 2", "GO FOR THE NECK")}
 
 def place(name, specs):
     """resolve (phrase, after, ...) specs to output times, keep only those the cut kept"""
@@ -573,7 +574,9 @@ HIM_SOLO = "crop=608:1080:900:0,scale=1080:1920:flags=lanczos"
 STRIPS = [  # (first source second of the content, covers) -> covers shown above a side-by-side shot
     (0, ("doomcomic", "swcomic")), (197, ("avcomic", "avcomic5")), (259, ("doomcomic", "bookdoom2")),
     (548, ("incursion", "swcomic")), (25, ("infinity", "swcomic8")), (268, ("infinity", "swcomic8")),
-    (309, ("ff5", "ffcomic")), (616, ("avcomic44", "incursion")), (100, ("swcomic", "swcomic8")), (175, ("avcomic5", "doomcomic"))]
+    (309, ("ff5", "ffcomic")), (616, ("avcomic44", "incursion")), (100, ("swcomic", "swcomic8")), (175, ("avcomic5", "doomcomic")),
+    (439, ("incursion", "avcomic5")), (461, ("infinity", "avcomic44")), (468, ("avcomic", "avcomic5")), (750, ("avcomic44", "swcomic8")),
+    (802, ("swcomic", "swcomic8")), (1144, ("doomcomic", "bookdoom2")), (1176, ("strange", "doomcomic")), (1303, ("bookdoom2", "swcomic"))]
 
 def speaker_of_words(name):
     """output words with a speaker label from the voice pitch: H (higher voice, her), M (him), None"""
@@ -592,7 +595,9 @@ def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
     for i, w in enumerate(Wd):
         cur.append(w)
         nxt = Wd[i + 1] if i + 1 < len(Wd) else None
-        if w["w"][-1:] in ".?!" or nxt is None or nxt["s"] - w["e"] > 0.6 or nxt["k"] != w["k"]: sent.append(cur); cur = []
+        ahead = [x["who"] for x in Wd[i + 1:i + 8] if x["who"]][:3]
+        turn = w["who"] and len(ahead) == 3 and len(set(ahead)) == 1 and ahead[0] != w["who"] and len(cur) >= 3   # the other person takes over
+        if w["w"][-1:] in ".?!" or nxt is None or nxt["s"] - w["e"] > 0.6 or nxt["k"] != w["k"] or turn: sent.append(cur); cur = []
     iv = []
     for sn in sent:
         L = [w["who"] for w in sn if w["who"]]; h, m = L.count("H"), L.count("M")
@@ -631,6 +636,22 @@ def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
             out2 += [[edges[q], edges[q + 1], "B"] for q in range(len(edges) - 1)]
         else: out2.append([a, b, l])
     iv = out2
+    # long close-ups: every ~7 s cut to both of them for a few seconds (reactions), then back
+    out2 = []
+    for a, b, l in iv:
+        if l in ("H", "M") and b - a > 12:
+            t = a
+            while b - t > 12:
+                c1 = [m_ for m_ in mids if t + 5.5 <= m_ <= t + 8.5]
+                if not c1: break
+                c1 = min(c1, key=lambda m_: abs(m_ - (t + 7)))
+                c2 = [m_ for m_ in mids if c1 + 2.5 <= m_ <= c1 + 4.5 and b - m_ >= 4]
+                if not c2: break
+                c2 = min(c2, key=lambda m_: abs(m_ - (c1 + 3.2)))
+                out2 += [[t, c1, l], [c1, c2, "B"]]; t = c2
+            out2.append([t, b, l])
+        else: out2.append([a, b, l])
+    iv = out2
     # hide a removed swear: change the shot exactly on the join
     for t in force_cuts:
         for x in list(iv):
@@ -646,8 +667,20 @@ def reel_modes(name, total, clip_iv, force_cuts, hook_lock):
         if x[2] == "B": x[2] = "STACK" if n % 2 == 0 else "SIDE"; n += 1
     for i in range(1, len(iv)):   # never the same two-person layout twice in a row
         if iv[i][2] in ("STACK", "SIDE") and iv[i][2] == iv[i - 1][2]: iv[i][2] = "SIDE" if iv[i][2] == "STACK" else "STACK"
-    for x in iv:   # the hook titles sit on the seam: keep both faces clear of them
-        if x[0] < hook_lock and x[2] in "HM": pass
+    # no flicker: a shot under 1 s joins the one before it (a swear join keeps its cut)
+    i = 1
+    while i < len(iv):
+        a_, b_, l_ = iv[i]
+        if b_ - a_ < 1.0 and not any(abs(a_ - t) < 0.05 for t in force_cuts): iv[i - 1][1] = b_; del iv[i]
+        else: i += 1
+    if len(iv) > 1 and iv[0][1] - iv[0][0] < 1.0: iv[1][0] = 0.0; del iv[0]
+    o = []
+    for x in iv:
+        if o and o[-1][2] == x[2] and not any(abs(x[0] - t) < 0.05 for t in force_cuts): o[-1][1] = x[1]
+        else: o.append(x)
+    iv = o
+    for i in range(1, len(iv)):
+        if iv[i][2] in ("STACK", "SIDE") and iv[i][2] == iv[i - 1][2]: iv[i][2] = "SIDE" if iv[i][2] == "STACK" else "STACK"
     return iv
 
 def strip_png(name, j, covers, label):
@@ -665,7 +698,7 @@ def strip_png(name, j, covers, label):
 def stage_reel(name):
     total = length(name); os.makedirs("tmp/panels", exist_ok=True)
     K = json.load(open(f"tmp/cutsk_{name}.json")); C = cuts(name)
-    nh = P1_HOOK if name == "p1" else 0
+    nh = HOOKN.get(name, 0)
     hook_cut = max([c[2] + c[1] - c[0] for c, k in zip(C, K) if min(k) < nh], default=0.0)
     clips = sorted(place(name, CLIPS[name])); stick = sorted(place(name, STICK[name]))
     clips = [c for c in clips if c[0] >= hook_cut]; stick = [s_ for s_ in stick if s_[0] >= hook_cut]
@@ -743,8 +776,9 @@ def stage_reel(name):
         sev.append((t0, "hit", 0.28))
     else:
         t0 = out_time(name, at("This is our rant", 1320))
-        E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(100,0)\\fscx135\\fscy135\\t(0,130,\\fscx100\\fscy100)}}FOLLOW FOR PART 3?")
-        sev.append((t0, "pop", 0.22))
+        E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\fad(100,0)\\c{ac(GOLD)}&\\fscx125\\fscy125\\t(0,160,\\fscx100\\fscy100)}}THAT'S THE RANT")
+        E.append(f"Dialogue: 8,{ts(t0)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,840)\\fad(100,0)}}FOLLOW FOR MORE")
+        sev.append((t0, "hit", 0.28))
     open(ass, "w", encoding="utf-8").write(ass_head(1080, 1920) + "\n".join(E) + "\n")
     open(f"tmp/graph_{name}.txt", "w").write(";".join(graph))
     json.dump(modes, open(f"tmp/modes_{name}.json", "w"))
