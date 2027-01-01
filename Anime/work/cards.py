@@ -32,7 +32,7 @@ CHARS = {
     "levi":      ("LEVI", "CAPTAIN LEVI ACKERMAN", (60, 70, 90), (150, 165, 190), "tmp/chars/levi.png", AOT),
     "lelouch":   ("LELOUCH", "LELOUCH VI BRITANNIA", (110, 50, 160), (180, 130, 240), "tmp/chars/lelouch.jpg", CG),
     "zero":      ("ZERO", "ZERO REQUIEM", (110, 50, 160), (180, 130, 240), "tmp/chars/zero_requiem.jpg", CG),
-    "gandalf":   ("GANDALF", "THE GREY", (120, 120, 120), (200, 200, 200), "tmp/chars/gandalf_still.jpg", "THE HOBBIT (2012) · WARNER BROS."),
+    "gandalf":   ("GANDALF", "THE GREY", (120, 120, 120), (200, 200, 200), "tmp/chars/gandalf.png", "GANDALF · TOLKIEN ART"),
 }
 
 def ease_out(p): p = min(max(p, 0), 1); return 1 - (1 - p) ** 3
@@ -99,10 +99,12 @@ def tag(text):
 
 def frames(char, burst_text, n):
     name, sub, acc, acc_hi, path, src = CHARS[char]
-    bg = halftone(acc).convert("RGBA"); art = shadowed(art_panel(path))
-    nm = lettering(name, 150 if len(name) <= 8 else 116, acc); cb = caption_box(sub)
-    bs = burst(burst_text, acc) if burst_text else None; tg = tag(src)
-    ax, ay = 300, 470
+    bg = halftone(acc).convert("RGBA")
+    # big name across the top (fit to the width), art below left, burst right; no small caption box
+    nsz = min(250, int(250 * 960 / (F(BEBAS, 250).getlength(name) + 60))); nm = lettering(name, nsz, acc)
+    bs = burst(burst_text, acc, 84) if burst_text else None; tg = tag(src)
+    art = shadowed(art_panel(path, 470, 600))
+    ax, ay = 300, 600
     for i in range(n):
         im = bg.copy(); im.alpha_composite(speedlines(acc_hi, i * 0.8))
         # art: slam in over 7 frames, shake for 4, then a slow push and float
@@ -113,13 +115,10 @@ def frames(char, burst_text, n):
         im.alpha_composite(a, (int(ax - a.width / 2 + shake), int(ay - a.height / 2 + shake * 0.6 - 4 * math.sin(i / 18))))
         # name: slides in from the right with a little overshoot
         q = ease_back((i - 5) / 9)
-        if i >= 5: im.alpha_composite(nm, (int(1080 - (1080 - 560) * q), 210))
-        if i >= 12:
-            s2 = min(1, ease_back((i - 12) / 6)); c2 = cb.resize((max(1, int(cb.width * s2)), max(1, int(cb.height * s2))))
-            im.alpha_composite(c2, (585, 410))
+        if i >= 5: im.alpha_composite(nm, (int(1080 - (1080 - (540 - nm.width // 2)) * q), 20))
         if bs is not None and i >= 18:
             s3 = max(0.01, ease_back((i - 18) / 7, 2.4)); b2 = bs.resize((max(1, int(bs.width * s3)), max(1, int(bs.height * s3))))
-            im.alpha_composite(b2, (int(815 - b2.width / 2), int(650 - b2.height / 2)))
+            im.alpha_composite(b2, (int(800 - b2.width / 2), int(610 - b2.height / 2)))
         im.alpha_composite(tg, (36, H - 70))
         yield im.convert("RGB")
 

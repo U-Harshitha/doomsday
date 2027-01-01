@@ -54,6 +54,7 @@ P1 = [(529.35, 532.33),                       # HOOK: How is your house becoming
 P2 = [(709.90, 712.25),                       # HOOK: All One Piece haters have not watched One Piece.
       (643.66, 646.30),                       #   He punches him back into the manga.
       (704.54, 707.97),                       #   As a previous One Piece hater, really sorry sir.
+      (2.00, 7.70),                           # INTRO (sped up): Hi, welcome to our episode where we b*tch about some people and praise others
       (392.20, 396.95),                       # But Luffy wants everyone to live ... Joyboy (end of Part 1)
       (397.00, 411.50), (411.85, 419.10),   # Amazon Lily: Marguerite, the statues
       (432.43, 437.90), (438.25, 445.0333), (445.3667, 447.40),   # the ship or the statues; so he (f*cking) needs the ship
@@ -65,10 +66,10 @@ P2 = [(709.90, 712.25),                       # HOOK: All One Piece haters have 
       (618.75, 623.04), (623.04, 627.00), (627.17, 632.00),   # ordinary people standing up for their own
       (632.35, 635.00), (636.60, 641.7667), (642.1333, 646.30), (647.09, 648.20),   # Hachi: Luffy hits a (damn) celestial dragon
       (650.95, 656.00), (676.20, 683.20),   # for the man who oppressed Nami; Camie; 200 million berries
-      (685.60, 688.15), (690.25, 695.80), (704.54, 707.97), (709.90, 716.90)]   # Luffy is the goat
+      (685.60, 688.15), (690.25, 695.80), (709.90, 716.90)]   # Luffy is the goat
 HOOKN = {"p1": 4, "p2": 3}
 SWEAR_JOINS = {"p2": [(445.0333, 445.3667), (641.7667, 642.1333)]}   # (end of the piece before, start of the piece after) a removed swear
-OUTS = {"p1": (P1, 0.34, 0.09, 0.14), "p2": (P2, 0.21, 0.06, 0.10)}
+OUTS = {"p1": (P1, 0.34, 0.09, 0.14), "p2": (P2, 0.16, 0.05, 0.08)}
 
 _EN = None
 def energy():
@@ -229,7 +230,7 @@ FIXP = [("core gears", "Code Geass"), ("Korgias", "Code Geass"), ("Lelouch Vibri
         ("world suppressor", "world oppressor"), ("via zero", "via Zero"), ("Everlasting lands", "everlasting lands"), ("Yeager", "Yeager"),
         ("simple answer", "simple answers"), ("smile max", "smile max"), ("he's the Joy Boy", "he's the Joy Boy"), ("sorry sir", "sorry, sir"),
         ("AOT", "AOT"), ("Making restrictive", "making restrictive"), ("berries", "berries"), ("fucking", ""), ("damn", ""),
-        ("In animators, they are not.", "In animators, they are not."), ("Madhara", "Madara"), ("Hatchan", "Hachi")]
+        ("In animators, they are not.", "In animators, they are not."), ("Madhara", "Madara"), ("Hatchan", "Hachi"), ("will preach about", "will b*tch about")]
 
 def out_words(name):
     """transcript words of each kept range, retimed onto the output (a word whose timing fell in a removed pause
@@ -254,7 +255,11 @@ OP, AOT, CG = "ONE PIECE · TOEI ANIMATION", "ATTACK ON TITAN · MAPPA / WIT", "
 SRCV = {   # kind -> (path, tag)
     "kindness": (f"{YT}/kindness.webm", OP), "celestial": (f"{YT}/celestial.mp4", OP), "g5": (f"{YT}/luffy_g5b.mp4", OP),
     "wano": (f"{YT}/wano.mp4", OP), "chouclip": (f"{YT}/chouchou.mp4", OP), "userclip": (f"{YT}/user_clip.mov", OP),
-    "gandalf": (f"{YT}/gandalf_crop.mp4", "THE HOBBIT (2012) · WARNER BROS."),
+    "gandalf": (f"{YT}/gandalf_crop.mp4", "THE HOBBIT (2012) · WARNER BROS."), "pirateking": (f"{YT}/pirateking.mp4", OP),
+    "gear5_face": (f"{CH}/gear5_face.jpg", OP), "gear5": (f"{CH}/gear5.png", OP), "zoro_pk": (f"{UP}/zoro_pirate_king.png", OP),
+    "amazonlily": (f"{CH}/amazonlily.png", "ONE PIECE · EIICHIRO ODA"), "sabaody": (f"{CH}/sabaody.png", "ONE PIECE · EIICHIRO ODA"),
+    "orangetown": (f"{CH}/orangetown.png", "ONE PIECE · EIICHIRO ODA"), "gandalf_art": (f"{CH}/gandalf.png", "GANDALF · TOLKIEN ART"),
+    **{f"vol{v}": (f"{CH}/vol{v}.png", f"ONE PIECE VOL. {v} · EIICHIRO ODA") for v in (1, 2, 51, 52, 53, 54, 100, 103)},
     "naruto": (f"{YT}/naruto2.mp4", "NARUTO · STUDIO PIERROT"), "narutokid": (f"{YT}/naruto1.mp4", "NARUTO · STUDIO PIERROT"),
     "levi": (f"{YT}/levi.mp4", AOT), "book": (f"{YT}/aot_book.mp4", AOT), "slave": (f"{YT}/aot_slave.mp4", AOT),
     "rumbling": (f"{YT}/aot_rumbling.mp4", AOT), "emperor": (f"{YT}/geass_emperor.mp4", CG), "requiem": (f"{YT}/geass_requiem.mp4", CG),
@@ -265,7 +270,8 @@ SRCV = {   # kind -> (path, tag)
     "ed_rumble": (f"{YT}/ed_rumble.mp4", "ATTACK ON TITAN · FAN EDIT"), "ed_lelouch": (f"{YT}/ed_lelouch.mp4", "CODE GEASS · FAN EDIT"),
     "ed_requiem": (f"{YT}/ed_requiem.mp4", "CODE GEASS · FAN EDIT"), "ed_naruto": (f"{YT}/ed_naruto.mp4", "NARUTO · FAN EDIT"),
     "ed_op": (f"{YT}/ed_op.mp4", "ONE PIECE · FAN EDIT"), "ed_luffy": (f"{YT}/ed_luffy.mp4", "ONE PIECE · FAN EDIT"),
-    "ed_joyboy": (f"{YT}/ed_joyboy.mp4", "ONE PIECE · FAN EDIT"),
+    "ed_joyboy": (f"{YT}/ed_joyboy.mp4", "ONE PIECE · FAN EDIT"), "ed_g5": (f"{YT}/ed_g5.mp4", "ONE PIECE · FAN EDIT"),
+    "kindness2": (f"{YT}/kindness2.mp4", OP), "gandalf2": (f"{YT}/gandalf_raw.mp4", "THE HOBBIT (2012) · WARNER BROS."),
     "eren_pic": (f"{CH}/eren.png", "ATTACK ON TITAN · HAJIME ISAYAMA"), "lelouch_pic": (f"{CH}/lelouch.jpg", CG), "luffy_pic": (f"{CH}/luffy.png", OP),
 }
 # reels: punchline stickers (phrase, after, text, seconds)
@@ -410,6 +416,8 @@ Style: Bug,Bebas Neue,44,{bone},{bone},&H30140E0B,&H30140E0B,0,0,0,0,100,100,2,0
 Style: Red,RTD Mono,28,{bone},{bone},{red},{red},0,0,0,0,100,100,2,0,3,10,0,9,0,0,0,1
 Style: Chap,Bebas Neue,76,{bone},{bone},&H20140E0B,&H20140E0B,0,0,0,0,100,100,2,0,3,18,0,1,0,0,0,1
 Style: Small,RTD Mono,30,{ink},{ink},{acc},{acc},0,0,0,0,100,100,2,0,3,8,0,1,0,0,0,1
+Style: Cap2,RTD Inter XB,98,{bone},{bone},&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,8,4,5,40,40,0,1
+Style: Cnt,Bebas Neue,66,{ink},{ink},{gold},{gold},0,0,0,0,100,100,2,0,3,14,0,7,0,0,0,1
 Style: Title,Bebas Neue,150,{bone},{bone},&H00000000,&H64000000,0,0,0,0,100,100,3,0,1,8,6,5,0,0,0,1
 
 [Events]
@@ -782,6 +790,245 @@ def stage_reel_pan(name):
           f"close-ups {len(close)} = {got:.1f} s ({got / total:.0%})")
     json.dump(close, open(f"tmp/close_{name}.json", "w"))
 
+
+# ---------------- 9. Reel v2 (Part 2 re-edit after notes): anime fills the top, tight crop on whoever talks,
+# big 3-5 word captions, a visual change every 2-3 s, 1/5 counter, comment trigger, sped-up intro ----------------
+TWO2 = "crop=1214:1080:285:0,scale=1080:960:flags=lanczos"            # both of them
+TIGHT = {"H": "crop=860:764:0:150,scale=1080:960:flags=lanczos",         # her, tight
+         "M": "crop=860:764:930:150,scale=1080:960:flags=lanczos"}       # him, tight
+PRECROP = {"userclip": "crop=770:440:50:14,", "gandalf2": "crop=1920:800:0:140,"}                          # the phone recording: cut off the screen edge
+FALLBACK = {"kindness": ["amazonlily", "vol53", "vol54", "vol52"], "gandalf": ["gandalf_art"], "wano": ["vol100"], "g5": ["gear5"],
+            "ed_luffy": ["sabaody", "vol100"], "ed_joyboy": ["vol103", "gear5"], "celestial": ["vol51", "sabaody"], "chouclip": ["orangetown"],
+            "ed_op": ["strawhats"], "pirateking": ["vol100"]}
+_fb = {}
+INTRO_FAST = {"p2": ((2.00, 7.70), 1.2)}                              # (source range, speed) played slightly fast
+V2_HOOK = {"p2": ("ONE PIECE HATERS", "WATCH THIS")}
+SECTIONS = {"p2": [("Especially if you see", 397, "1/5 · AMAZON LILY"), ("You remember how Gandalf", 495, "2/5 · SMALL THINGS"),
+                   ("it's the same thing with Luffy", 551, "3/5 · WANO"), ("you remember the third arc", 594, "4/5 · ORANGE TOWN"),
+                   ("And you remember The haichi", 632, "5/5 · HACHI"), ("that is why one piece", 685, None)]}
+PUNCH = {"p2": [("hater", 704.5), ("needs the ship", 445), ("thank you for rescuing", 452), ("keeps evil at bay", 505),
+                ("haunted mansion", 545), ("eat as much", 557), ("I will protect my town", 612), ("dragon", 642.5),
+                ("200 million", 680), ("Luffy is the goat", 690)]}
+END_Q = {"p2": ("that is all I will say", 712, "STILL A HATER?", "COMMENT YES / NO")}
+TOP2_HOOK = {"p2": [("pic", "gear5_face"), ("clip", "userclip", 33.3, 1.0), ("card", "luffy", "SORRY, SIR")]}
+# the celestial dragon scene (second upload): Hachi shot, Hachi crying, the dragon sneers, Luffy's look, the walk up the aisle
+CELESTIAL = [(20.0, 1.7), (88.0, 1.5), (108.0, 1.3), (112.0, 1.0), (134.0, 1.3), (148.0, 1.0)]
+TOP2 = {"p2": [
+    ("Hi, welcome", 2, "pic", "strawhats"),
+    ("But Luffy wants everyone", 392, "clip", "ed_joyboy", 100.5, 1.0), ("And that is why he's the", 394, "pic", "vol103"),
+    ("Especially if you see", 397, "pic", "amazonlily"), ("where only women live", 403, "pic", "vol53"),
+    ("So he goes and he finds", 404.7, "card", "marguerite", "SHE HELPED HIM"), ("He doesn't really know her", 408.9, "clip", "kindness2", 18.3, 1.0),
+    ("But when they were made", 411, "clip", "kindness2", 23.5, 1.0), ("You remember those two", 415, "card", "hancock", "STATUES!"),
+    ("So she asked him", 432, "clip", "kindness2", 62.0, 1.0), ("See, Luffy had no reason", 438, "card", "luffy", "THE SHIP?"),
+    ("And he wanted to become", 440, "clip", "pirateking", 54.0, 1.0), ("king of the pirates", 441, "pic", "zoro_pk"),
+    ("needs the ship", 445, "clip", "kindness2", 84.0, 1.0),
+    ("But then he bows his head", 450, "clip", "kindness2", 94.0, 1.0), ("He has decreed", 454.9, "clip", "kindness2", 124.0, 1.0),
+    ("people whom he met", 459.7, "clip", "kindness2", 139.8, 1.0),
+    ("But he did that because", 468, "pic", "vol1"), ("I will not do good", 474, "card", "luffy", "NO EVIL"),
+    ("so that is why Luffy is", 479, "clip", "ed_g5", 0.0, 1.0),
+    ("You remember how Gandalf", 495, "card", "gandalf", "SMALL THINGS"), ("Saruman thinks", 498, "clip", "gandalf2", 18.0, 1.0),
+    ("It's the ordinary work", 503, "pic", "strawhats"), ("That's like, you know", 518, "pic", "vol52"),
+    ("it's the same thing with Luffy", 551, "pic", "vol100"), ("what does he say in Wano", 555, "clip", "pirateking", 128.0, 1.0),
+    ("He simply wants everyone", 556.9, "clip", "pirateking", 131.6, 1.0),
+    ("complex questions in life", 566, "clip", "ed_g5", 19.6, 1.0),
+    ("smile max", 569, "clip", "ed_g5", 20.8, 1.0), ("fight oppression", 572, "clip", "ed_g5", 23.4, 1.0),
+    ("you remember the third arc", 594, "card", "chouchou", "LOYAL DOG"), ("There is that guy", 596, "pic", "chou_anime"),
+    ("buggy and the pirates", 602, "pic", "vol2"), ("the mayor has no power", 608, "card", "boodle", "THE MAYOR"),
+    ("I will protect my town", 612, "pic", "chou_page"), ("ordinary tasks", 618, "pic", "orangetown"),
+    ("No seeing the future", 623, "clip", "chouclip", 59.0, 1.0), ("Just people standing up", 627, "pic", "chou_bw"),
+    ("And you remember The haichi", 632, "seq", "celestial", CELESTIAL),
+    ("Luffy hits a", 639.4, "clip", "celestial", 155.4, 1.0), ("He punches him back", 643.8, "pic", "punch_manga"),
+    ("It was big", 647, "clip", "celestial", 160.6, 1.0),
+    ("But you know who", 650, "card", "hachi", "THE FISHMAN"), ("For the same person", 652, "pic", "vol51"),
+    ("Even Nami", 676, "card", "nami", "GREEDIEST"), ("I will pay my", 679, "pic", "sabaody"),
+    ("that is why one piece", 685, "clip", "ed_op", 4.5, 1.0), ("and Luffy is the goat", 690, "clip", "ed_g5", 16.0, 1.0),
+    ("Luffy deserves the title", 692, "clip", "ed_joyboy", 262.5, 1.0), ("All one piece haters", 709, "pic", "gear5_face")]}
+
+def _tagged(bg, label):
+    tg = tag_img(label, 22); bg.paste(tg, (24, 960 - tg.size[1] - 22), tg); return bg
+
+def still_png(kind, out):
+    """a picture filling the top: blurred, darkened copy behind, the whole picture on top, small source tag"""
+    path, label = SRCV[kind]; im = Image.open(path).convert("RGB")
+    s = max(1080 / im.width, 960 / im.height); bg = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
+    bg = bg.crop(((bg.width - 1080) // 2, (bg.height - 960) // 2, (bg.width - 1080) // 2 + 1080, (bg.height - 960) // 2 + 960))
+    bg = bg.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * 0.45))
+    s = min(1060 / im.width, 930 / im.height); fg = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+    bg.paste(fg, ((1080 - fg.width) // 2, (960 - fg.height) // 2)); _tagged(bg, label).save(out)
+
+def top2_segment(name, j, item, dur, out):
+    import cards
+    n = round(dur * FPS); typ = item[0]; enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p"]
+    if typ == "card": return cards.render(item[1], item[2], n, out)
+    if typ in ("clip", "seq") and not os.path.exists(SRCV[item[1]][0]):          # clip not downloaded: a picture instead
+        alts = FALLBACK[item[1]]; k = _fb.get(item[1], 0); _fb[item[1]] = k + 1; typ, item = "pic", ("pic", alts[k % len(alts)])
+    if typ == "pic":
+        png = f"tmp/panels/{name}_v2_{j:02d}.png"; still_png(item[1], png)
+        ff(["-loop", "1", "-framerate", str(FPS), "-i", png, "-vf",        # slow push-in so a picture is never frozen
+            f"scale=w='trunc(1080*(1+0.07*t/{dur:.3f})/2)*2':h=-2:eval=frame,crop=1080:960,setsar=1", "-frames:v", str(n)] + enc + [out]); return out
+    path, label = SRCV[item[1]]
+    pieces = [(item[2], dur * item[3], item[3])] if typ == "clip" else None
+    if typ == "seq":
+        tot = sum(d for _, d in item[2]); pieces = [(a, d * dur / tot, 1.0) for a, d in item[2]]
+    tg = f"tmp/panels/tag_v2_{j:02d}.png"; tag_img(label, 22).save(tg)
+    parts = []
+    for q, (a, d, sp) in enumerate(pieces):
+        m = round(d * FPS) if q < len(pieces) - 1 else n - sum(round(x[1] * FPS) for x in pieces[:-1])
+        o = f"tmp/panels/{name}_v2_{j:02d}_{q}.mp4"; parts.append(o)
+        ff(["-ss", f"{a:.3f}", "-t", f"{m / FPS * sp + 0.4:.3f}", "-i", path, "-i", tg, "-filter_complex",
+            f"[0:v]{PRECROP.get(item[1], '')}setpts=(PTS-STARTPTS)/{sp},fps={FPS},scale=1080:960:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop=1080:960,setsar=1,tpad=stop_mode=clone:stop_duration=20[c];[c][1:v]overlay=24:960-h-22[o]",
+            "-map", "[o]", "-an", "-frames:v", str(m)] + enc + [o])
+    if len(parts) == 1: os.replace(parts[0], out); return out
+    open(f"tmp/panels/{name}_v2_{j:02d}.txt", "w").write("".join(f"file '{os.path.basename(x)}'\n" for x in parts))
+    ff(["-f", "concat", "-safe", "0", "-i", f"tmp/panels/{name}_v2_{j:02d}.txt"] + enc + [out]); return out
+
+def out_at(name, phrase, after, last=True):
+    t = at(phrase, after)
+    if not any(a - 0.05 <= t <= b for a, b, _ in cuts(name)): return None
+    return snap(out_time(name, t, last=last))
+
+def stage_reel_v2(name):
+    total = length(name); os.makedirs("tmp/panels", exist_ok=True); os.makedirs("tmp/top", exist_ok=True); _fb.clear()
+    K = json.load(open(f"tmp/cutsk_{name}.json")); C = cuts(name); nh = HOOKN.get(name, 0)
+    hook_cut = max([c[2] + c[1] - c[0] for c, k in zip(C, K) if min(k) < nh], default=0.0)
+    # ---- top half: an item on every hook line, then the table; each until the next
+    items = []
+    for r, it in enumerate(TOP2_HOOK[name]):
+        st = min(c[2] for c, k in zip(C, K) if r in k); items.append((0.0 if r == 0 else snap(st), it))
+    for sp in TOP2[name]:
+        t = out_at(name, sp[0], sp[1])
+        if t is None: print("skipped (cut):", sp[0]); continue
+        items.append((max(hook_cut, snap(t - 0.1)), sp[2:]))
+    items.sort(key=lambda x: x[0]); tl = []
+    for i, (t, it) in enumerate(items):
+        e = items[i + 1][0] if i + 1 < len(items) else total
+        if e - t >= 0.5: tl.append((t, e, it))
+    segs = [top2_segment(name, j, it, round(b * FPS) / FPS - round(a * FPS) / FPS, f"tmp/top/{name}_v2_{j:02d}.mp4") for j, (a, b, it) in enumerate(tl)]
+    open(f"tmp/top/{name}_v2_list.txt", "w").write("".join(f"file '{os.path.basename(p_)}'\n" for p_ in segs))
+    ff(["-f", "concat", "-safe", "0", "-i", f"tmp/top/{name}_v2_list.txt", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
+        "-pix_fmt", "yuv420p", "-r", str(FPS), f"tmp/top2_{name}.mp4"])
+    # ---- bottom half: hard cuts between a tight crop of whoever talks and the two of them; reaction cuts in long stretches
+    modes = reel_modes(name, total, [], [], 0, split_solo=False)
+    t_end = out_at(name, *END_Q[name][:2])
+    bot = []
+    for a, b, l in modes:
+        l = l if l in "HM" else "B"
+        if a < 2.4: a2 = min(b, 2.4); bot.append((a, a2, "B")); a = a2          # opening: both of them, like the ending
+        if a >= b: continue
+        if l in "HM" and b - a > 5.0:                                           # a quick look at the one listening
+            x = a + 2.6
+            while x + 0.8 < b - 1.8:
+                bot += [(a, x, l), (x, x + 0.8, "M" if l == "H" else "H")]; a = x + 0.8; x = a + 4.2
+        bot.append((a, b, l))
+    bot = [(a, min(b, t_end) if a < t_end else b, l if a < t_end else "B") for a, b, l in bot]   # ending: both, for the loop
+    # full-screen close-ups (~30 %), mostly him, never in the hook or the ending
+    Wd = speaker_of_words(name); gaps = [snap((u["e"] + v["s"]) / 2) for u, v in zip(Wd, Wd[1:]) if v["s"] - u["e"] >= 0.12]
+    weight = {"card": 3, "clip": 2, "pic": 1, "seq": 9}; cand = []
+    for a, b, l in modes:
+        if l not in ("H", "M") or a < hook_cut or a > t_end - 3 or b - a < (4.0 if l == "H" else 2.5): continue
+        e = min(max([g for g in gaps if a + 2.5 <= g <= min(b, a + 7.0)], default=min(b, a + 7.0)), t_end)
+        hidden = sum(weight[it[0]] for t0, t1, it in tl if a + 0.3 < t0 < e - 0.3 or (it[0] == "seq" and t0 < e and t1 > a))
+        cand.append((hidden + (2 if l == "H" else 0), -(e - a), a, e, l))
+    close, got, her = [], 0.0, 0.0
+    for hidden, neg, a, e, l in sorted(cand):
+        if got >= 0.30 * total: break
+        if l == "H" and her + (e - a) > 0.35 * 0.30 * total: continue
+        close.append((a, e, l)); got += e - a; her += (e - a) if l == "H" else 0
+    close.sort()
+    def in_close(t): return next((l for a, e, l in close if a <= t < e), None)
+    en = lambda iv: "+".join(f"between(t,{a:.3f},{b - 0.001:.3f})" for a, b in iv) or "0"
+    # punch-in zooms on punchlines (bottom half and close-ups)
+    stick = [s_ for s_ in sorted(place(name, STICK[name])) if s_[0] >= hook_cut]
+    pts = sorted(set([t for t, *_ in stick] + [x for x in (out_at(name, ph, af) for ph, af in PUNCH[name]) if x is not None]))
+    Z = "(1+0.13*(" + en([(p_, p_ + 0.75) for p_ in pts]) + "))"
+    zoom = lambda W, H: f"scale=w='trunc({W}*{Z}/2)*2':h='trunc({H}*{Z}/2)*2':eval=frame:flags=bicubic,crop={W}:{H}"
+    graph = [f"[0:v]split=5[p][th][tm][hh][mm]", f"[p]{TWO2}[two]", f"[th]{TIGHT['H']}[tH]", f"[tm]{TIGHT['M']}[tM]",
+             f"[two][tH]overlay=0:0:enable='{en([(a, b) for a, b, l in bot if l == 'H'])}'[b1]",
+             f"[b1][tM]overlay=0:0:enable='{en([(a, b) for a, b, l in bot if l == 'M'])}'[b2]",
+             f"[b2]{zoom(1080, 960)},setsar=1[bot]", "[1:v]setsar=1[top];[top][bot]vstack[v0]",
+             f"[hh]{HER_SOLO},{zoom(1080, 1920)},setsar=1[hs];[mm]{HIM_SOLO},{zoom(1080, 1920)},setsar=1[ms]",
+             f"[v0][hs]overlay=0:0:enable='{en([(a, e) for a, e, l in close if l == 'H'])}'[v1]",
+             f"[v1][ms]overlay=0:0:enable='{en([(a, e) for a, e, l in close if l == 'M'])}'[v2]",
+             f"color=c=0x{'%02X%02X%02X' % ACC2}:s=1080x6:r={FPS}[seam];[v2][seam]overlay=0:957:shortest=1:enable='not({en([(a, e) for a, e, l in close])})'[sl]",
+             f"[sl]subtitles='tmp/{name}_v2.ass':fontsdir='fonts'[sub0]"]
+    # ---- text: hook title on screen from the first frame, big captions, counter, stickers, comment trigger
+    hk = V2_HOOK[name]; hook_end = snap(min(c[2] + c[1] - c[0] for c, k in zip(C, K) if 0 in k))
+    E = [f"Dialogue: 6,{ts(0)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,780)}}{hk[0]}",
+         f"Dialogue: 6,{ts(0.35)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,920)\\c{ac(GOLD)}&\\fscx175\\fscy175\\t(0,110,\\fscx100\\fscy100)}}{hk[1]}"]
+    sev = [(0.0, "hit", 0.25), (0.35, "hit", 0.34)]
+    if hook_cut:
+        E.append(f"Dialogue: 7,{ts(hook_cut - 1.6)},{ts(hook_cut)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fscx140\\fscy140\\t(0,140,\\fscx100\\fscy100)}}SPOILERS AHEAD")
+        sev.append((hook_cut - 1.6, "pop", 0.25))
+    Wd2 = out_words(name); CH_ = []
+    cur = []
+    for w in Wd2:   # 3-5 words, <= 18 characters, break on sentence ends and pauses
+        if cur and (len(cur) >= 5 or len(" ".join(x["w"] for x in cur + [w])) > 18 or w["s"] - cur[-1]["e"] > 0.4 or
+                    cur[-1]["s"] < hook_cut - 0.02 <= w["s"] or
+                    (cur[-1]["w"][-1:] in ".?!," and len(cur) >= 2)): CH_.append(cur); cur = []
+        cur.append(w)
+    if cur: CH_.append(cur)
+    caps = []
+    for ch in CH_:
+        a, b = ch[0]["s"], ch[-1]["e"]
+        if b <= hook_end: continue
+        txt = fix_text(" ".join(w["w"] for w in ch)).replace("{", "(").replace("}", ")")
+        if not txt.strip(): continue
+        k = keyword(txt); ws = txt.split()
+        if k is not None: ws[k] = "{\\c" + ac(GOLD) + "&}" + ws[k] + "{\\c" + ac(BONE) + "&}"
+        caps.append([max(a, hook_end), b + 0.1, " ".join(ws)])
+    for i in range(len(caps) - 1): caps[i][1] = min(caps[i][1], caps[i + 1][0])
+    for a, b, t in caps:
+        if b - a > 0.08: E.append(f"Dialogue: 2,{ts(a)},{ts(b)},Cap2,,0,0,0,,{{\\an5\\pos(540,{1580 if in_close(a + 0.05) else 962})\\fad(40,30)}}{t}")
+    secs = [(out_at(name, ph, af), txt) for ph, af, txt in SECTIONS[name]]
+    for (a, txt), (b, _) in zip(secs, secs[1:]):
+        if txt and a is not None and b is not None:
+            E.append(f"Dialogue: 8,{ts(a)},{ts(b)},Cnt,,0,0,0,,{{\\an7\\pos(30,34)\\fscx130\\fscy130\\t(0,140,\\fscx100\\fscy100)}}{txt}")
+            sev.append((a, "pop", 0.22))
+    for t, txt, d in stick:
+        if t >= t_end: continue
+        E.append(f"Dialogue: 7,{ts(t)},{ts(t + d)},Stk,,0,0,0,,{{\\an5\\pos(540,{430 if in_close(t) else 790})\\fscx140\\fscy140\\t(0,120,\\fscx100\\fscy100)}}{txt}")
+        sev.append((t, "pop", 0.22))
+    for a, b, it in tl[1:]:
+        if not in_close(a): sev.append((max(0, a - 0.1), "whoosh", 0.12 if it[0] != "card" else 0.18))
+    for a, e, l in close: sev += [(max(0, a - 0.08), "whoosh", 0.1)]
+    q1, q2 = END_Q[name][2:]
+    E.append(f"Dialogue: 9,{ts(t_end)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\c{ac(GOLD)}&\\fscx190\\fscy190\\t(0,150,\\fscx120\\fscy120)}}{q1}")
+    E.append(f"Dialogue: 9,{ts(t_end + 0.3)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,860)\\fscx150\\fscy150\\t(0,120,\\fscx120\\fscy120)}}{q2}")
+    sev += [(t_end, "hit", 0.32), (t_end + 0.3, "pop", 0.3)]
+    # ---- cut-out character stickers
+    import stickers
+    os.makedirs("tmp/stickers", exist_ok=True); sk_inputs, last = [], "sub0"
+    for n_, (t, ch, d) in enumerate(sorted(place(name, CHARST[name]))):
+        cl = in_close(t + 0.1); hgt = 520 if cl else 560
+        mov, w_, h_ = stickers.render(ch, d, f"tmp/stickers/{name}_{n_:02d}_{ch}.mov", height=hgt, angle=(-7 if n_ % 2 else 6))
+        if cl: x_ = 1080 - w_ - 10 if cl == "H" else 10; y_ = 1520 - h_
+        else: x_ = 1080 - w_ - 10 if n_ % 2 else 10; y_ = 1920 - h_ - 10
+        k = 3 + len(sk_inputs); sk_inputs.append(mov)
+        graph.append(f"[{k}:v]format=rgba,setpts=PTS-STARTPTS+{t:.3f}/TB[sk{n_}];[{last}][sk{n_}]overlay={x_}:{y_}:eof_action=pass[s{n_}]")
+        last = f"s{n_}"; sev.append((t, "pop", 0.3))
+    # ---- intro slightly fast (picture, voice, captions and all: lip sync holds)
+    (ia, ib), spd = INTRO_FAST[name]
+    t1 = next(o for a, b, o in C if abs(a - ia) < 0.3 or (a >= ia - 0.05 and b <= ib + 0.05))
+    t2 = max(o + b - a for a, b, o in C if a >= ia - 0.05 and b <= ib + 0.05)
+    t1, t2 = snap(t1), snap(t2)
+    graph.append(f"[{last}]split=3[x0][x1][x2];[x0]trim=0:{t1:.4f},setpts=PTS-STARTPTS[y0];[x1]trim={t1:.4f}:{t2:.4f},setpts=(PTS-STARTPTS)/{spd}[y1];"
+                 f"[x2]trim=start={t2:.4f},setpts=PTS-STARTPTS[y2];[y0][y1][y2]concat=n=3:v=1:a=0,fps={FPS}[out]")
+    graph.append(f"[2:a]asplit=3[a0][a1][a2];[a0]atrim=0:{t1:.4f},asetpts=PTS-STARTPTS[z0];[a1]atrim={t1:.4f}:{t2:.4f},asetpts=PTS-STARTPTS,atempo={spd}[z1];"
+                 f"[a2]atrim=start={t2:.4f},asetpts=PTS-STARTPTS[z2];[z0][z1][z2]concat=n=3:v=0:a=1[aout]")
+    final = total - (t2 - t1) * (1 - 1 / spd)
+    open(f"tmp/{name}_v2.ass", "w", encoding="utf-8").write(ass_head(1080, 1920) + "\n".join(E) + "\n")
+    open(f"tmp/graph2_{name}.txt", "w").write(";".join(graph))
+    json.dump({"close": close, "bot": bot, "top": [(a, b, list(it)) for a, b, it in tl], "intro": [t1, t2, spd]}, open(f"tmp/v2_{name}.json", "w"))
+    mix(name, total, sev, bed_db=-27)
+    out = f"../Anime_Part{name[-1]}_9x16.mp4"
+    ff(["-i", f"tmp/spine_{name}_v.mp4", "-i", f"tmp/top2_{name}.mp4", "-i", f"tmp/mix_{name}.wav"] + sum([["-i", m_] for m_ in sk_inputs], []) +
+       ["-filter_complex_script", f"tmp/graph2_{name}.txt", "-map", "[out]", "-map", "[aout]", "-t", f"{final:.3f}", "-r", str(FPS),
+        "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p"] + SDR_TAGS +
+       ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", out])
+    print(out, f"{final:.1f} s (cut {total:.1f} s, intro {t1:.1f}-{t2:.1f} at {spd}x), top items {len(tl)}, close-ups {len(close)} = {got:.1f} s ({got / total:.0%}),",
+          "bottom:", {k: round(sum(b - a for a, b, l in bot if l == k), 1) for k in "HMB"})
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "cut":
@@ -797,6 +1044,7 @@ if __name__ == "__main__":
                 parts.append(q)
             save_wav(f"tmp/spine_{nm}.wav", np.concatenate(parts)); print(nm, "audio written")
     elif cmd == "pan": stage_reel_pan("p" + sys.argv[2])
+    elif cmd == "v2": stage_reel_v2("p" + sys.argv[2])
     elif cmd == "check":
         W = words()
         for nm in sys.argv[2:]:
