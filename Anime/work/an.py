@@ -828,6 +828,7 @@ TOP2 = {"p2": [
     ("so that is why Luffy is", 479, "clip", "ed_g5", 0.0, 1.0),
     ("You remember how Gandalf", 495, "card", "gandalf", "SMALL THINGS"), ("Saruman thinks", 498, "clip", "gandalf2", 18.0, 1.0),
     ("It's the ordinary work", 503, "pic", "strawhats"), ("That's like, you know", 518, "pic", "vol52"),
+    ("In the same way", 523.9, "clip", "gandalf2", 30.0, 1.0), ("Oh, you mean ordinary", 541.3, "clip", "gandalf2", 42.0, 1.0),
     ("it's the same thing with Luffy", 551, "pic", "vol100"), ("what does he say in Wano", 555, "clip", "pirateking", 128.0, 1.0),
     ("He simply wants everyone", 556.9, "clip", "pirateking", 131.6, 1.0),
     ("complex questions in life", 566, "clip", "ed_g5", 19.6, 1.0),
@@ -841,7 +842,7 @@ TOP2 = {"p2": [
     ("It was big", 647, "clip", "celestial", 160.6, 1.0),
     ("But you know who", 650, "card", "hachi", "THE FISHMAN"), ("For the same person", 652, "pic", "vol51"),
     ("Even Nami", 676, "card", "nami", "GREEDIEST"), ("I will pay my", 679, "pic", "sabaody"),
-    ("that is why one piece", 685, "clip", "ed_op", 4.5, 1.0), ("and Luffy is the goat", 690, "clip", "ed_g5", 16.0, 1.0),
+    ("that is why one piece", 685, "clip", "ed_op", 4.5, 1.0), ("and Luffy is the goat", 690, "clip", "ed_g5", 17.0, 1.0),
     ("Luffy deserves the title", 692, "clip", "ed_joyboy", 262.5, 1.0), ("All one piece haters", 709, "pic", "gear5_face")]}
 
 def _tagged(bg, label):
@@ -924,7 +925,7 @@ def stage_reel_v2(name):
     bot = [(a, min(b, t_end) if a < t_end else b, l if a < t_end else "B") for a, b, l in bot]   # ending: both, for the loop
     # full-screen close-ups (~30 %), mostly him, never in the hook or the ending
     Wd = speaker_of_words(name); gaps = [snap((u["e"] + v["s"]) / 2) for u, v in zip(Wd, Wd[1:]) if v["s"] - u["e"] >= 0.12]
-    weight = {"card": 3, "clip": 2, "pic": 1, "seq": 9}; cand = []
+    weight = {"card": 3, "clip": 5, "pic": 1, "seq": 9}; cand = []
     for a, b, l in modes:
         if l not in ("H", "M") or a < hook_cut or a > t_end - 3 or b - a < (4.0 if l == "H" else 2.5): continue
         e = min(max([g for g in gaps if a + 2.5 <= g <= min(b, a + 7.0)], default=min(b, a + 7.0)), t_end)
@@ -993,8 +994,8 @@ def stage_reel_v2(name):
         if not in_close(a): sev.append((max(0, a - 0.1), "whoosh", 0.12 if it[0] != "card" else 0.18))
     for a, e, l in close: sev += [(max(0, a - 0.08), "whoosh", 0.1)]
     q1, q2 = END_Q[name][2:]
-    E.append(f"Dialogue: 9,{ts(t_end)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,700)\\c{ac(GOLD)}&\\fscx190\\fscy190\\t(0,150,\\fscx120\\fscy120)}}{q1}")
-    E.append(f"Dialogue: 9,{ts(t_end + 0.3)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,860)\\fscx150\\fscy150\\t(0,120,\\fscx120\\fscy120)}}{q2}")
+    E.append(f"Dialogue: 9,{ts(t_end)},{ts(total)},Hook,,0,0,0,,{{\\an5\\pos(540,520)\\c{ac(GOLD)}&\\fscx190\\fscy190\\t(0,150,\\fscx120\\fscy120)}}{q1}")
+    E.append(f"Dialogue: 9,{ts(t_end + 0.3)},{ts(total)},Stk,,0,0,0,,{{\\an5\\pos(540,700)\\fscx150\\fscy150\\t(0,120,\\fscx120\\fscy120)}}{q2}")
     sev += [(t_end, "hit", 0.32), (t_end + 0.3, "pop", 0.3)]
     # ---- cut-out character stickers
     import stickers

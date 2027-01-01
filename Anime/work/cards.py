@@ -101,10 +101,10 @@ def frames(char, burst_text, n):
     name, sub, acc, acc_hi, path, src = CHARS[char]
     bg = halftone(acc).convert("RGBA")
     # big name across the top (fit to the width), art below left, burst right; no small caption box
-    nsz = min(250, int(250 * 960 / (F(BEBAS, 250).getlength(name) + 60))); nm = lettering(name, nsz, acc)
+    nsz = min(215, int(250 * 960 / (F(BEBAS, 250).getlength(name) + 60))); nm = lettering(name, nsz, acc)
     bs = burst(burst_text, acc, 84) if burst_text else None; tg = tag(src)
     art = shadowed(art_panel(path, 470, 600))
-    ax, ay = 300, 600
+    ax, ay = 300, 635
     for i in range(n):
         im = bg.copy(); im.alpha_composite(speedlines(acc_hi, i * 0.8))
         # art: slam in over 7 frames, shake for 4, then a slow push and float
@@ -115,7 +115,7 @@ def frames(char, burst_text, n):
         im.alpha_composite(a, (int(ax - a.width / 2 + shake), int(ay - a.height / 2 + shake * 0.6 - 4 * math.sin(i / 18))))
         # name: slides in from the right with a little overshoot
         q = ease_back((i - 5) / 9)
-        if i >= 5: im.alpha_composite(nm, (int(1080 - (1080 - (540 - nm.width // 2)) * q), 20))
+        if i >= 5: im.alpha_composite(nm, (int(1080 - (1080 - (540 - nm.width // 2)) * q), 100))
         if bs is not None and i >= 18:
             s3 = max(0.01, ease_back((i - 18) / 7, 2.4)); b2 = bs.resize((max(1, int(bs.width * s3)), max(1, int(bs.height * s3))))
             im.alpha_composite(b2, (int(800 - b2.width / 2), int(610 - b2.height / 2)))
