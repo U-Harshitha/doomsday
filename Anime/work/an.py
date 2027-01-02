@@ -1093,6 +1093,7 @@ def stage_reel_v3(name):
     for a, b, l in modes:
         if l not in ("H", "M") or a < hook_cut or a > t_end - 3 or b - a < (4.0 if l == "H" else 2.5): continue
         e = max([g for g in gaps if a + 2.5 <= g <= min(b, a + 8.0)], default=min(b, a + 8.0))
+        if any(it[:2] == ("clip", "gandalf2") and t0 < e and t1 > a for t0, t1, it in tl): continue   # always show Gandalf
         hidden = sum(weight[it[0]] for t0, t1, it in tl if a + 0.3 < t0 < e - 0.3 or (it[0] == "seq" and t0 < e and t1 > a))
         cand.append((hidden + (2 if l == "H" else 0), -(e - a), a, e, l))
     close, got, her = [], 0.0, 0.0
