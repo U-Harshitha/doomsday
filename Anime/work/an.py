@@ -54,7 +54,6 @@ P1 = [(529.35, 532.33),                       # HOOK: How is your house becoming
 P2 = [(709.90, 712.25),                       # HOOK: All One Piece haters have not watched One Piece.
       (643.66, 646.30),                       #   He punches him back into the manga.
       (704.54, 707.97),                       #   As a previous One Piece hater, really sorry sir.
-      (2.00, 7.70),                           # INTRO (sped up): Hi, welcome to our episode where we b*tch about some people and praise others
       (392.20, 396.95),                       # But Luffy wants everyone to live ... Joyboy (end of Part 1)
       (397.00, 411.50), (411.85, 419.10),   # Amazon Lily: Marguerite, the statues
       (432.43, 437.90), (438.25, 445.0333), (445.3667, 447.40),   # the ship or the statues; so he (f*cking) needs the ship
@@ -416,6 +415,7 @@ Style: Bug,Bebas Neue,44,{bone},{bone},&H30140E0B,&H30140E0B,0,0,0,0,100,100,2,0
 Style: Red,RTD Mono,28,{bone},{bone},{red},{red},0,0,0,0,100,100,2,0,3,10,0,9,0,0,0,1
 Style: Chap,Bebas Neue,76,{bone},{bone},&H20140E0B,&H20140E0B,0,0,0,0,100,100,2,0,3,18,0,1,0,0,0,1
 Style: Small,RTD Mono,30,{ink},{ink},{acc},{acc},0,0,0,0,100,100,2,0,3,8,0,1,0,0,0,1
+Style: MSub,RTD Inter XB,36,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,-1,0,0,100,100,0,0,1,3,1,2,70,70,0,1
 Style: Cap2,RTD Inter XB,98,{bone},{bone},&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,8,4,5,40,40,0,1
 Style: Cnt,Bebas Neue,66,{ink},{ink},{gold},{gold},0,0,0,0,100,100,2,0,3,14,0,7,0,0,0,1
 Style: Title,Bebas Neue,150,{bone},{bone},&H00000000,&H64000000,0,0,0,0,100,100,3,0,1,8,6,5,0,0,0,1
@@ -1045,6 +1045,12 @@ def top3_segment(name, j, item, dur, out):
     ff(["-f", "concat", "-safe", "0", "-i", f"tmp/panels/{name}_v3_{j:02d}.txt", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
         "-pix_fmt", "yuv420p", out]); return out
 
+GSUBS = {11.0: [(0.0, 0.55, "Saruman believes it is only great power\\Nthat can hold evil in check."), (0.55, 1.0, "But that is not what I have found.")],
+         19.5: [(0.0, 0.6, "I found it is the small things,\\Neveryday deeds of ordinary folk,"), (0.6, 1.0, "that keep the darkness at bay.")],
+         2.0: [(0.15, 1.0, "Mithrandir... why the Halfling?")],
+         29.0: [(0.1, 1.0, "Simple acts of kindness and love.")],
+         43.0: [(0.0, 0.5, "Why Bilbo Baggins?"), (0.5, 1.0, "Perhaps it is because I am afraid,\\Nand he gives me courage.")]}
+
 def stage_reel_v3(name):
     total = length(name); os.makedirs("tmp/panels", exist_ok=True); os.makedirs("tmp/top", exist_ok=True)
     K = json.load(open(f"tmp/cutsk_{name}.json")); C = cuts(name); nh = HOOKN.get(name, 0)
@@ -1110,6 +1116,12 @@ def stage_reel_v3(name):
          f"Dialogue: 6,{ts(0)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,780)}}{hk[0]}",
          f"Dialogue: 6,{ts(0.35)},{ts(hook_end)},Hook,,0,0,0,,{{\\an5\\pos(540,920)\\c{ac(GOLD)}&\\fscx175\\fscy175\\t(0,110,\\fscx100\\fscy100)}}{hk[1]}"]
     sev = [(0.0, "hit", 0.25), (0.35, "hit", 0.34)]
+    for a, b, it in tl:
+        if it[0] == "clip" and it[1] == "gandalf2":
+            for f0, f1, line in GSUBS.get(it[2], []):
+                u, v = a + f0 * (b - a), a + f1 * (b - a)
+                if not in_close(u + 0.1) and v - u > 0.5:
+                    E.append(f"Dialogue: 4,{ts(u)},{ts(v)},MSub,,0,0,0,,{{\\an2\\pos(540,728)\\fad(80,80)}}{line}")
     if hook_cut:
         E.append(f"Dialogue: 7,{ts(hook_cut - 1.9)},{ts(hook_cut)},Stk,,0,0,0,,{{\\an5\\pos(540,820)\\fad(0,100)\\fscx140\\fscy140\\t(0,140,\\fscx100\\fscy100)}}SPOILERS AHEAD")
         sev.append((hook_cut - 1.9, "hit", 0.3))
@@ -1138,8 +1150,9 @@ def stage_reel_v3(name):
         graph.append(f"[{k}:v]format=rgba,setpts=PTS-STARTPTS+{t:.3f}/TB[sk{n_}];[{last}][sk{n_}]overlay={x_}:{y_}:eof_action=pass[s{n_}]")
         last = f"s{n_}"; sev.append((t, "pop", 0.3))
     (ia, ib), spd = INTRO_FAST[name]
-    t1 = snap(next(o for a, b, o in C if a >= ia - 0.05 and b <= ib + 0.05))
-    t2 = snap(max(o + b - a for a, b, o in C if a >= ia - 0.05 and b <= ib + 0.05))
+    inr = [(a, b, o) for a, b, o in C if a >= ia - 0.05 and b <= ib + 0.05]
+    t1 = snap(inr[0][2]) if inr else 0.0; t2 = snap(max(o + b - a for a, b, o in inr)) if inr else 0.0
+    if not inr: spd = 1.0; t1, t2 = 0.0, 1.0
     graph.append(f"[{last}]split=3[x0][x1][x2];[x0]trim=0:{t1:.4f},setpts=PTS-STARTPTS[y0];[x1]trim={t1:.4f}:{t2:.4f},setpts=(PTS-STARTPTS)/{spd}[y1];"
                  f"[x2]trim=start={t2:.4f},setpts=PTS-STARTPTS[y2];[y0][y1][y2]concat=n=3:v=1:a=0,fps={FPS}[out]")
     graph.append(f"[2:a]asplit=3[a0][a1][a2];[a0]atrim=0:{t1:.4f},asetpts=PTS-STARTPTS[z0];[a1]atrim={t1:.4f}:{t2:.4f},asetpts=PTS-STARTPTS,atempo={spd}[z1];"
